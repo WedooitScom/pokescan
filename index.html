@@ -4,114 +4,185 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PokéScan</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAWklEQVR4nGNgGAWjgEiwbdH//5Ti4eEADQUXkvHQcwClQT18HEBsFAyoAwY0BNDFcDli1AHDNw0MilyAL0pGHTDqAJo4gBI8tB1AS32D1wE0D+pB64BRMKIAANSSaxgo8N+VAAAAAElFTkSuQmCC">
 <style>
   :root {
-    --bg:#0c0a16; --panel:#171329; --panel2:#1e1935; --line:#2f2850; --line2:#423a6b;
-    --text:#f1edfb; --mute:#9a93b8;
-    --accent:#8b7cf6; --accent2:#c77dff; --accent-dim:#7465e0;
-    --grad: linear-gradient(120deg, var(--accent), var(--accent2));
-    --ok:#3ddc84; --bad:#ef6b6b;
-    --shadow: 0 14px 34px -16px rgba(3,2,10,.8);
-    --glow: 0 0 0 1px rgba(139,124,246,.35), 0 10px 26px -10px rgba(139,124,246,.55);
+    color-scheme: dark;
+    --bg: #10111a;
+    --panel: #171a28;
+    --surface: #1d2032;
+    --line: #30334b;
+    --line2: #605a86;
+    --shadow: 0 12px 24px -16px #0a0a18;
+    --text: #f5f3ff;
+    --mute: #b0b1ce;
+    --accent: #b6a2ff;
+    --accent-line: #8163ef;
+    --ok: #81efa7;
+    --bad: #ff9ca9;
   }
-  * { box-sizing: border-box; }
-  html { color-scheme: dark; }
-  a { color:inherit; text-decoration:none; }
+  *, *::before, *::after { box-sizing: border-box; }
   body {
-    margin:0; font:15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background:
-      radial-gradient(1100px 560px at 8% -14%, rgba(139,124,246,.16), transparent 60%),
-      radial-gradient(900px 520px at 100% 0%, rgba(199,125,255,.10), transparent 55%),
-      var(--bg);
-    background-attachment:fixed;
-    color:var(--text); -webkit-font-smoothing:antialiased;
+    margin: 0;
+    color: var(--text);
+    background: var(--bg);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
-  header { display:flex; flex-wrap:wrap; align-items:center; gap:14px; padding:14px 22px; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:10; background:rgba(12,10,22,.82); backdrop-filter:blur(10px); }
-  header h1 { display:flex; align-items:center; gap:8px; font-size:20px; margin:0; letter-spacing:-.3px; font-weight:800; }
-  header h1 .logo { width:26px; height:26px; border-radius:8px; background:var(--grad); display:flex; align-items:center; justify-content:center; color:#1b1030; flex:0 0 auto; }
-  header h1 span { background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  .icon { display:inline-flex; vertical-align:-3px; margin-right:6px; }
-  .switch { display:flex; gap:2px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:3px; }
-  .switch button { display:flex; align-items:center; background:transparent; border:none; border-radius:7px; padding:7px 14px; font-weight:600; font-size:13.5px; color:var(--mute); cursor:pointer; transition:background-color .15s ease, color .15s ease; }
-  .switch button[aria-selected="true"] { background:var(--grad); color:#1b1030; box-shadow:var(--glow); }
-  .switch button:not([aria-selected="true"]):hover { color:var(--text); background:var(--line); }
-  nav { display:flex; gap:6px; margin-left:auto; }
-  nav button { display:flex; align-items:center; }
-  button, select, input { font:inherit; color:inherit; }
-  button { background:var(--panel2); border:1px solid var(--line); border-radius:9px; padding:9px 15px; cursor:pointer; transition:border-color .15s ease, background-color .15s ease, transform .1s ease, box-shadow .15s ease; }
-  button:hover { border-color:var(--line2); background:var(--panel); }
-  button:active { transform:scale(.97); }
-  button.primary { background:var(--grad); color:#1b1030; border-color:transparent; font-weight:700; }
-  button.primary:hover { box-shadow:var(--glow); filter:brightness(1.07); }
-  button.tab[aria-selected="true"] { border-color:var(--accent); color:var(--accent); background:rgba(139,124,246,.1); }
-  button:disabled { opacity:.5; cursor:default; transform:none; box-shadow:none; }
-  button.link { background:none; border:none; padding:2px 6px; color:var(--mute); }
-  button.link:hover { color:var(--bad); }
-  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:4px; }
-  input, select { background:var(--bg); border:1px solid var(--line); border-radius:9px; padding:9px 11px; min-width:0; transition:border-color .15s ease; }
-  input:hover, select:hover, input:focus-visible, select:focus-visible { border-color:var(--line2); }
-  main { padding:24px; max-width:1300px; margin:0 auto; }
-  .hidden { display:none !important; }
-  .hero { position:relative; overflow:hidden; border-radius:18px; padding:34px 26px; margin-bottom:22px; background:linear-gradient(160deg, #1b1533, #110c20 65%); border:1px solid var(--line); text-align:center; }
-  .hero-blob { position:absolute; width:340px; height:340px; border-radius:50%; filter:blur(70px); opacity:.4; pointer-events:none; }
-  .hero-blob-a { background:var(--accent); top:-150px; left:-110px; }
-  .hero-blob-b { background:var(--accent2); bottom:-170px; right:-110px; }
-  .hero-title { position:relative; margin:0 0 10px; font-size:clamp(21px,3.4vw,30px); font-weight:800; letter-spacing:-.4px; text-transform:none; color:var(--text); }
-  .hero-title .hl { padding:0 2px; }
-  .hero-title .hl-poke { color:#ffd84d; text-shadow:0 0 18px rgba(255,216,77,.45); }
-  .hero-title .hl-ygo { color:#ff5c5c; text-shadow:0 0 18px rgba(255,92,92,.45); }
-  .hero-sub { position:relative; margin:0; color:var(--mute); font-size:15px; }
-  .scan { display:grid; grid-template-columns:minmax(320px, 1fr) minmax(320px, 1fr); gap:20px; align-items:start; }
-  @media (max-width: 860px) { .scan { grid-template-columns:1fr; } header { padding:12px 16px; } .hero { padding:24px 18px; } }
-  .panel { position:relative; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:19px; box-shadow:var(--shadow); overflow:hidden; }
-  .panel::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:var(--grad); opacity:.85; }
-  .cam { position:relative; background:#07060c; border-radius:12px; overflow:hidden; aspect-ratio:4/3; }
-  .cam video { width:100%; height:100%; object-fit:cover; display:block; }
-  .cam .guide {
-    position:absolute; top:50%; left:50%; height:86%; aspect-ratio:63/88; transform:translate(-50%,-50%);
-    border-radius:4px; pointer-events:none; box-shadow:0 0 0 4000px rgba(5,4,10,.35);
-    background:
-      linear-gradient(to right, #fff 3px, transparent 3px) top left / 26px 3px no-repeat,
-      linear-gradient(to bottom, #fff 3px, transparent 3px) top left / 3px 26px no-repeat,
-      linear-gradient(to left, #fff 3px, transparent 3px) top right / 26px 3px no-repeat,
-      linear-gradient(to bottom, #fff 3px, transparent 3px) top right / 3px 26px no-repeat,
-      linear-gradient(to right, #fff 3px, transparent 3px) bottom left / 26px 3px no-repeat,
-      linear-gradient(to top, #fff 3px, transparent 3px) bottom left / 3px 26px no-repeat,
-      linear-gradient(to left, #fff 3px, transparent 3px) bottom right / 26px 3px no-repeat,
-      linear-gradient(to top, #fff 3px, transparent 3px) bottom right / 3px 26px no-repeat;
-    animation:guide-pulse 2.6s ease-in-out infinite;
+  a { color: inherit; }
+  button, select, input { font: inherit; color: inherit; }
+  button, .button, input, select {
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    min-width: 0;
+    padding: 9px 12px;
   }
-  @keyframes guide-pulse { 0%,100% { opacity:.6; } 50% { opacity:1; } }
-  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:12px; }
-  .row > input, .row > select { flex:1; }
-  .status { margin-top:12px; color:var(--mute); min-height:1.4em; }
-  .status.err { color:var(--bad); } .status.ok { color:var(--ok); }
-  h2 { font-size:12.5px; margin:0 0 10px; color:var(--mute); font-weight:600; text-transform:uppercase; letter-spacing:.8px; }
-  .cands { display:grid; grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); gap:10px; }
-  .cand { background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:7px; cursor:pointer; text-align:left; transition:border-color .15s ease, transform .15s ease, box-shadow .15s ease; }
-  .cand:hover { border-color:var(--line2); transform:translateY(-3px); box-shadow:var(--shadow); }
-  .cand[aria-pressed="true"] { border-color:var(--accent); box-shadow:var(--glow); }
-  .cand img, .ph { width:100%; aspect-ratio:63/88; object-fit:contain; border-radius:8px; background:#0b0912; display:block; }
-  .ph { display:flex; align-items:center; justify-content:center; color:var(--mute); font-size:12px; border:1px dashed var(--line); }
-  .cand small { display:block; color:var(--mute); margin-top:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .detail { display:grid; grid-template-columns:160px 1fr; gap:16px; margin-top:14px; }
-  .detail img { width:100%; border-radius:11px; box-shadow:var(--shadow); }
-  .detail h3 { margin:0 0 4px; font-size:19px; letter-spacing:-.1px; }
-  dl { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; margin:10px 0; font-size:14px; }
-  dt { color:var(--mute); } dd { margin:0; }
-  .atk { border-top:1px solid var(--line); padding:8px 0; margin-top:4px; }
-  .atk b { margin-right:8px; } .atk em { color:var(--mute); font-style:normal; }
-  .price { font-size:27px; font-weight:800; color:var(--ok); letter-spacing:-.3px; font-variant-numeric:tabular-nums; }
-  .totals { display:flex; gap:24px; flex-wrap:wrap; align-items:baseline; margin-bottom:16px; }
-  .totals b { font-size:25px; font-weight:800; color:var(--ok); font-variant-numeric:tabular-nums; }
+  button, .button {
+    background: var(--surface);
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+    font-weight: 600;
+    transition: background-color .18s, border-color .18s;
+  }
+  button:hover:not(:disabled), .button:hover { background: #282c44; border-color: #605a86; }
+  button:disabled { opacity: .58; cursor: default; }
+  button.primary { background: #6849d6; border-color: #977cff; color: #fff; }
+  button.primary:hover:not(:disabled) { background: #7656e4; border-color: #b6a2ff; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  input, select { background: #121522; width: 100%; }
+  input::placeholder { color: var(--mute); }
+  .hidden { display: none !important; }
+
+  .topbar { border-bottom: 1px solid #282b40; background: #151825; }
+  .topbar-inner, main { width: min(100% - 48px, 1480px); margin-inline: auto; }
+  .topbar-inner { min-height: 70px; display: flex; align-items: center; gap: clamp(20px, 4vw, 60px); }
+  .brand { display: inline-flex; align-items: center; gap: 15px; font-size: 25px; font-weight: 750; letter-spacing: -.055em; text-decoration: none; white-space: nowrap; }
+  .brand-mark {
+    position: relative;
+    width: 33px;
+    height: 41px;
+    display: inline-grid;
+    place-items: center;
+    background: #282044;
+    color: var(--accent);
+    border: 2px solid currentColor;
+    border-radius: 6px;
+    transform: rotate(13deg);
+    filter: drop-shadow(0 0 8px #9a76ff60);
+  }
+  .brand-mark::before { content: ""; position: absolute; inset: 0 4px 0 -8px; border: 2px solid currentColor; border-radius: 6px; transform: rotate(-28deg); opacity: .65; z-index: -1; }
+  .brand-mark::after { content: ""; width: 11px; height: 11px; border: 2px solid currentColor; border-radius: 50%; }
+  .hero { position: relative; isolation: isolate; overflow: hidden; padding: 28px 24px 34px; text-align: center; }
+  .hero::before, .hero::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    pointer-events: none;
+    z-index: -1;
+  }
+  .hero::before { background: radial-gradient(ellipse at 0% 0%, #80427d66, transparent 40%), radial-gradient(ellipse at 100% 10%, #46328566, transparent 42%); }
+  .hero::after { background: repeating-linear-gradient(125deg, transparent 0 28px, #a18cff16 29px 30px, transparent 31px 55px); mask-image: radial-gradient(ellipse at 0% 0%, #000, transparent 36%), radial-gradient(ellipse at 100% 0%, #000, transparent 36%); }
+  .hero h1 { margin: 0; font-size: clamp(29px, 3.4vw, 49px); font-weight: 780; line-height: 1.17; letter-spacing: -.05em; text-wrap: balance; }
+  .hero h1 span { color: #ffe079; }
+  .hero p { margin: 12px 0 0; color: #c9c6e3; font-size: clamp(15px, 1.45vw, 20px); text-wrap: balance; }
+
+  main { padding-bottom: 32px; }
+  .scan { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 22px; align-items: stretch; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 17px; }
+  .scanner-panel { display: grid; grid-template-columns: minmax(180px, .65fr) minmax(0, 1fr); overflow: hidden; }
+  .scan-controls { display: flex; flex-direction: column; gap: 15px; padding: 22px 18px; }
+  h2, h3, p { overflow-wrap: anywhere; }
+  h2 { margin: 0; font-size: 22px; font-weight: 720; letter-spacing: -.035em; }
+  h3 { margin: 0; font-size: 17px; letter-spacing: -.02em; }
+  .field-label { display: grid; gap: 5px; color: var(--mute); font-size: 13px; }
+  .field-label :is(input, select) { color: var(--text); }
+  .camera-controls, .manual { display: grid; gap: 8px; }
+  .manual h3 { font-size: 15px; }
+  .manual { border-top: 1px solid var(--line); padding-top: 13px; }
+  .manual-fields { display: grid; grid-template-columns: minmax(0, 1fr) 68px; gap: 6px; }
+  .status { color: var(--mute); margin: 0; font-size: 13px; }
+  .status:empty { display: none; }
+  .status.err { color: var(--bad); }
+  .status.ok { color: var(--ok); }
+  .cam {
+    position: relative;
+    min-height: 380px;
+    overflow: hidden;
+    isolation: isolate;
+    background: radial-gradient(ellipse at center, #242039, #11131f 76%);
+    border-left: 1px solid var(--line);
+  }
+  .cam video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+  .cam.is-live video { opacity: 1; }
+  .guide {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(74%, 218px);
+    aspect-ratio: 63 / 88;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .guide i { position: absolute; width: 29px; height: 29px; border: solid #e9deff; border-width: 0; filter: drop-shadow(0 0 5px #a284ff); }
+  .guide i:nth-child(1) { top: 0; left: 0; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 13px; }
+  .guide i:nth-child(2) { top: 0; right: 0; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 13px; }
+  .guide i:nth-child(3) { bottom: 0; right: 0; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 13px; }
+  .guide i:nth-child(4) { bottom: 0; left: 0; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 13px; }
+  .camera-art { position: absolute; inset: 19%; display: grid; place-items: center; }
+  .camera-art .brand-mark { width: 53px; height: 71px; opacity: .58; }
+  .cam.is-live .camera-art { display: none; }
+
+  .result { padding: 20px 22px; background: radial-gradient(ellipse at 68% 0%, #27213d, transparent 72%), var(--panel); }
+  .result > .status { margin-top: 6px; }
+  .result-empty { min-height: 270px; display: grid; place-content: center; justify-items: center; text-align: center; gap: 12px; margin: 0; color: var(--mute); }
+  .result-empty p { margin: 0; }
+  .result-empty p { margin: 0; }
+  .result-empty .brand-mark { transform: rotate(13deg) scale(.88); opacity: .72; }
+  .cands { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; }
+  .cands:not(:empty) { margin-top: 14px; }
+  .cand { padding: 6px; overflow: hidden; text-align: left; }
+  .cand[aria-pressed="true"] { border-color: var(--accent-line); background: #292544; }
+  .ph { display: block; width: 100%; aspect-ratio: 63 / 88; object-fit: contain; border-radius: 7px; background: #11131e; }
+  .ph { display: grid; place-items: center; color: var(--mute); font-size: 12px; }
+  .cand small { display: block; color: var(--mute); margin: 4px 2px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .detail { margin-top: 16px; }
+  .result-summary { display: grid; grid-template-columns: clamp(84px, 24%, 145px) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .result-summary h3 { font-size: clamp(20px, 2vw, 28px); line-height: 1.16; }
+  .metadata { margin: 5px 0 12px; color: var(--mute); font-size: 13px; }
+  .valuation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .valuation > div { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #181b2a; }
+  .valuation small { display: block; color: var(--mute); }
+  .valuation strong { display: block; margin-top: 3px; }
+  .price { color: var(--ok); font-weight: 720; font-variant-numeric: tabular-nums; }
+  .valuation .price { font-size: clamp(19px, 2.1vw, 30px); letter-spacing: -.035em; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; margin-top: 12px; }
+  .row > .field-label { flex: 1 1 75px; }
+  .row > .quantity { flex: 0 1 72px; }
+  .row > .primary { flex: 2 1 164px; }
+  details { margin-top: 14px; }
+  summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+  dl { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 3px 12px; margin: 8px 0; font-size: 13px; }
+  dt { color: var(--mute); }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  .atk { border-top: 1px solid var(--line); padding: 6px 0; font-size: 13px; }
+  .atk b { margin-right: 8px; }
+  .atk em { color: var(--mute); font-style: normal; }
+
+  .library { margin-top: 22px; }
+  .library-header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .library-header h2 { white-space: nowrap; }
+  .totals { display: flex; flex-wrap: wrap; gap: 1px 8px; align-items: baseline; color: var(--mute); font-size: 13px; }
+  .totals b { font-size: 17px; margin-left: 4px; }
+  .library-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+  .library-actions > input { width: auto; flex: 1 1 180px; background: #202337; }
   .lib-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:16px; margin-top:4px; }
-  .lib-card { display:flex; flex-direction:column; gap:8px; background:var(--panel2); border:1px solid var(--line); border-radius:14px; padding:10px; transition:border-color .15s ease, transform .15s ease, box-shadow .15s ease; }
+  .lib-card { display:flex; flex-direction:column; gap:8px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:10px; transition:border-color .15s ease, transform .15s ease, box-shadow .15s ease; }
   .lib-card:hover { border-color:var(--line2); transform:translateY(-2px); box-shadow:var(--shadow); }
   .lib-card-img { position:relative; aspect-ratio:63/88; border-radius:10px; overflow:hidden; background:#0b0912; }
   .lib-card-img img, .lib-card-img .ph { width:100%; height:100%; object-fit:contain; border-radius:10px; }
   .lib-card-del { position:absolute; top:6px; right:6px; width:24px; height:24px; padding:0; border-radius:50%; background:rgba(10,8,18,.8); border:1px solid var(--line2); color:var(--text); font-size:15px; line-height:1; display:flex; align-items:center; justify-content:center; opacity:0; transition:opacity .15s ease, background-color .15s ease, border-color .15s ease; }
   .lib-card:hover .lib-card-del, .lib-card-del:focus-visible { opacity:1; }
-  .lib-card-del:hover { background:var(--bad); border-color:var(--bad); }
+  .lib-card-del:hover:not(:disabled) { background:var(--bad); border-color:var(--bad); }
   .lib-card-name { font-weight:700; font-size:14px; line-height:1.25; }
   .lib-card-sub { display:block; color:var(--mute); font-size:11.5px; line-height:1.3; }
   .lib-card-price { font-weight:800; color:var(--ok); font-variant-numeric:tabular-nums; font-size:15px; }
@@ -121,69 +192,199 @@
   .lib-card-controls select { width:100%; }
   .lib-card-controls .r2 select { flex:1; min-width:0; }
   .lib-card-controls .r2 input { width:52px; flex:0 0 auto; }
-  .warn { background:#2e2409; border:1px solid #5c4714; color:#eccb84; padding:11px 15px; border-radius:10px; margin-bottom:16px; }
+  .topbar { position: sticky; top: 0; z-index: 3; }
+  .topbar-inner { gap: clamp(18px, 3.2vw, 48px); }
+  .nav { display: flex; gap: 6px; }
+  .icon { display: inline-flex; vertical-align: -2px; margin-right: 6px; }
+  .nav button { background: transparent; border-color: transparent; color: var(--mute); white-space: nowrap; }
+  .nav button:hover { color: var(--text); }
+  .nav button[aria-current] { color: var(--text); background: #2b294a; border-bottom-color: var(--accent); }
+  .quick-search { display: flex; margin-left: auto; width: min(32vw, 400px); }
+  .quick-search input { color: var(--text); background: #292c43; padding-inline: 14px; }
+  #scanner, #viewLib { scroll-margin-top: 78px; }
+
+  .hero { padding-block: 31px 34px; }
+  .hero-art { position: absolute; inset-block: 0; width: 235px; z-index: -1; pointer-events: none; color: #a675be; }
+  .hero-art-left { left: 0; transform: rotate(-19deg); }
+  .hero-art-right { right: 0; transform: rotate(23deg); color: #8066ef; }
+  .hero-art i {
+    position: absolute;
+    inset: 7% 24% -46% 10%;
+    border: 2px solid currentColor;
+    border-radius: 18px;
+    opacity: .24;
+  }
+  .hero-art i:nth-child(1) { transform: translate(-26%, 16%) rotate(-18deg); }
+  .hero-art i:nth-child(2) { transform: translate(11%, 8%) rotate(10deg); }
+  .hero-art i:nth-child(3) { transform: translate(39%, 23%) rotate(24deg); }
+  .hero-art i:nth-child(2)::after { content: ""; position: absolute; inset: 22% 30% 48%; border: 2px solid currentColor; border-radius: 50%; }
+  .hero h1 .hero-ygo { color: #ff8b87; text-shadow: 0 2px #6c283d; }
+  .hero h1 .hero-pokemon { text-shadow: 0 2px #44409f, 1px 0 #44409f, -1px 0 #44409f; }
+
+  .scan { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
+  .scanner-panel { grid-template-columns: minmax(185px, 31%) minmax(0, 1fr); }
+  .scan-controls { padding: 19px 16px; }
+  .controls-group { display: grid; gap: 7px; }
+  .controls-title { margin: 0 0 2px; color: var(--mute); font-size: 13px; font-weight: 650; }
+  .switch button { text-align: left; }
+  .switch button[aria-pressed="true"] { border-color: #9275ff; color: var(--text); background: #292846; }
+  .switch #gameYgo .icon { color: #ff8b87; }
+  .auto-control { display: flex; align-items: center; gap: 7px; color: var(--mute); font-size: 13px; }
+  .auto-control input { width: auto; margin: 0; accent-color: #a186ff; }
+  .manual-fields { grid-template-columns: minmax(0, 1fr) 63px; }
+  .manual-fields:has(select.hidden) { grid-template-columns: minmax(0, 1fr); }
+  .cam { min-height: 425px; }
+  .guide { width: auto; height: min(88%, 365px); max-width: 87%; aspect-ratio: 63 / 88; }
+  .camera-art { z-index: -1; }
+  .result { min-width: 0; }
+  .result > h2 { margin-bottom: 8px; }
+  .result-empty { min-height: 330px; }
+  .result:has(#cands:not(:empty), #detail:not(:empty)) .result-empty { display: none; }
+  .result-summary img { width: 100%; display: block; border-radius: 9px; }
+  .result-summary > div { min-width: 0; }
+  .result-details { border-top: 1px solid var(--line); padding-top: 10px; }
+  .result-form label:has(select[aria-label="Édition"]) { flex-basis: 100%; }
+  .result-actions { margin-top: 14px; }
+  .result-actions button { flex: 1 1 152px; }
+  .cand img { width: 100%; display: block; aspect-ratio: 63 / 88; object-fit: contain; border-radius: 6px; }
+
+  .library { margin-top: 24px; }
+  .library-header { padding: 13px 17px; }
+  .library-header .icon { color: var(--accent); }
+  .library-actions { max-width: 100%; }
+  .library-actions input { min-width: 160px; }
+  .library-header .totals { margin: 0; }
+  .library-body { padding: 0 15px 14px; }
+  .library-pagination { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 16px; padding-top: 14px; margin-top: 16px; border-top: 1px solid var(--line); }
+  .library-pagination .status { text-align: center; font-variant-numeric: tabular-nums; }
+  .lib-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 166px), 1fr)); margin-top: 14px; }
+  .lib-card { min-width: 0; }
+  .lib-card-del { opacity: 1; }
+  .lib-card-img img { display: block; }
+  .lib-card-name, .lib-card-sub { overflow-wrap: anywhere; }
+  .warn { background: #312842; border: 1px solid #5a476f; padding: 10px 14px; border-radius: 9px; margin-bottom: 15px; }
+
+  @media (max-width: 960px) {
+    .scan { grid-template-columns: minmax(0, 1fr); }
+    .scanner-panel { grid-template-columns: minmax(185px, 24%) minmax(0, 1fr); }
+    .result-empty { min-height: 130px; }
+    .library-actions { margin-left: 0; }
+  }
+  @media (max-width: 620px) {
+    .topbar-inner, main { width: calc(100% - 24px); }
+    .topbar-inner { min-height: 58px; justify-content: space-between; gap: 10px; }
+    .brand { font-size: 20px; gap: 9px; }
+    .brand-mark { width: 22px; height: 29px; }
+    .brand-mark::before { inset-inline-start: -5px; }
+    .nav { gap: 2px; }
+    .nav button { padding: 7px; font-size: 13px; }
+    .nav .icon, .quick-search, #libCount { display: none; }
+    .hero { padding: 22px 12px; }
+    .hero-art { opacity: .45; }
+    .scan { gap: 14px; }
+    .scanner-panel { grid-template-columns: minmax(0, 1fr); }
+    .cam { grid-row: 1; min-height: 285px; border-left: 0; border-bottom: 1px solid var(--line); }
+    .guide { height: 82%; }
+    .result { padding: 15px; }
+    .valuation { grid-template-columns: 1fr; }
+    .lib-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .library-body { padding-inline: 9px; }
+    .library-header { padding: 11px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button, .button, .lib-card { transition: none; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1><span class="logo"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="12" cy="12" r="3.2"/></svg></span>Poké<span>Scan</span></h1>
-  <div role="tablist" aria-label="Jeu" class="switch">
-    <button id="gamePokemon" aria-selected="true"><span class="icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="12" cy="12" r="3.2"/></svg></span>Pokémon</button>
-    <button id="gameYgo" aria-selected="false"><span class="icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="12" cy="12" r="3.2"/></svg></span>Yu-Gi-Oh!</button>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#scanner"><span class="brand-mark" aria-hidden="true"></span>PokéScan</a>
+    <nav class="nav" aria-label="Navigation principale">
+      <button class="tab" id="tabScan" aria-current="location"><span class="icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3"/><path d="M20 8V5a1 1 0 0 0-1-1h-3"/><path d="M4 16v3a1 1 0 0 0 1 1h3"/><path d="M20 16v3a1 1 0 0 1-1 1h-3"/></svg></span>Scanner</button>
+      <button class="tab" id="tabLib"><span class="icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 15 9 5 9-5"/><path d="m3 11.5 9 5 9-5"/></svg></span>Ma librairie <span id="libCount"></span></button>
+    </nav>
+    <form class="quick-search" id="quickSearch" role="search">
+      <input type="search" id="quickName" placeholder="Rechercher une carte…" aria-label="Recherche rapide par nom">
+    </form>
   </div>
-  <nav>
-    <button class="tab" id="tabScan" aria-selected="true"><span class="icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3"/><path d="M20 8V5a1 1 0 0 0-1-1h-3"/><path d="M4 16v3a1 1 0 0 0 1 1h3"/><path d="M20 16v3a1 1 0 0 1-1 1h-3"/></svg></span>Scanner</button>
-    <button class="tab" id="tabLib" aria-selected="false"><span class="icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 15 9 5 9-5"/><path d="m3 11.5 9 5 9-5"/></svg></span>Librairie <span id="libCount"></span> <span id="libValue" style="color:var(--mute)"></span></button>
-  </nav>
 </header>
+<div class="hero" id="scanner">
+  <div class="hero-art hero-art-left" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="hero-art hero-art-right" aria-hidden="true"><i></i><i></i><i></i></div>
+  <h1>Scanne tes cartes <span class="hero-pokemon">Pokémon</span> et <span class="hero-ygo">Yu-Gi-Oh!</span></h1>
+  <p>Identifie la carte, estime sa valeur et ajoute-la à ta collection.</p>
+</div>
 <main>
-  <div id="keyWarn" class="warn hidden">Pas de clé API détectée : le scan automatique est désactivé. La recherche manuelle fonctionne. Voir le README pour ajouter la clé.</div>
+  <p id="keyWarn" class="warn hidden">Clé API absente. La recherche manuelle reste disponible.</p>
 
-  <div class="hero">
-    <div class="hero-blob hero-blob-a"></div>
-    <div class="hero-blob hero-blob-b"></div>
-    <h2 class="hero-title">Scanne tes cartes <span class="hl hl-poke">Pokémon</span> et <span class="hl hl-ygo">Yu-Gi-Oh!</span></h2>
-    <p class="hero-sub">Identifie la carte, estime sa valeur et ajoute-la à ta collection.</p>
-  </div>
-
-  <section id="viewScan" class="scan">
-    <div class="panel">
-      <div class="cam"><video id="video" autoplay playsinline muted></video><div class="guide"></div></div>
-      <div class="row">
-        <select id="camSel" aria-label="Caméra"></select>
-        <button class="primary" id="btnScan">Scanner (espace)</button>
-        <label style="flex:0 0 auto; display:flex; align-items:center; gap:6px"><input type="checkbox" id="autoScan" disabled> Scan auto</label>
+  <section id="viewScan" class="scan" aria-label="Scanner de cartes">
+    <div class="panel scanner-panel">
+      <div class="scan-controls">
+        <div class="controls-group">
+          <p class="controls-title">Jeu de cartes</p>
+          <div role="group" aria-label="Jeu de cartes" class="switch controls-group">
+            <button id="gamePokemon" aria-pressed="true"><span class="icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="12" cy="12" r="3.2"/></svg></span>Pokémon</button>
+            <button id="gameYgo" aria-pressed="false"><span class="icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="12" cy="12" r="3.2"/></svg></span>Yu-Gi-Oh!</button>
+          </div>
+        </div>
+        <div class="camera-controls">
+          <label class="field-label">Caméra
+            <select id="camSel"><option>Indisponible</option></select>
+          </label>
+          <button class="primary" id="btnScan" aria-keyshortcuts="Space" disabled>Scanner</button>
+          <label class="auto-control"><input type="checkbox" id="autoScan" disabled> Scan auto</label>
+          <p class="status" id="status" role="status">Place la carte à plat dans le cadre, sans reflet.</p>
+        </div>
+        <form id="manual" class="manual" role="search" aria-labelledby="manual-title">
+          <h3 class="controls-title" id="manual-title">Recherche manuelle</h3>
+          <input id="mName" placeholder="Nom de la carte" aria-label="Nom">
+          <div class="manual-fields">
+            <input id="mNum" placeholder="N°" aria-label="Numéro">
+            <select id="mLang" aria-label="Langue"><option value="fr">FR</option><option value="en">EN</option><option value="de">DE</option><option value="es">ES</option><option value="it">IT</option><option value="ja">JA</option></select>
+          </div>
+          <button>Chercher</button>
+        </form>
       </div>
-      <div class="status" id="status">Place la carte dans le cadre, bien à plat, sans reflet.</div>
-      <h2 style="margin-top:18px">Recherche manuelle</h2>
-      <form class="row" id="manual" style="margin-top:0">
-        <input id="mName" placeholder="Nom (ex. Dracaufeu)" aria-label="Nom">
-        <input id="mNum" placeholder="N° (ex. 136)" aria-label="Numéro" style="flex:0 1 110px">
-        <select id="mLang" aria-label="Langue" style="flex:0 0 auto"><option value="fr">FR</option><option value="en">EN</option><option value="de">DE</option><option value="es">ES</option><option value="it">IT</option><option value="ja">JA</option></select>
-        <button>Chercher</button>
-      </form>
+      <div class="cam" id="camera">
+        <div class="camera-art" aria-hidden="true"><span class="brand-mark"></span></div>
+        <video id="video" autoplay playsinline muted aria-label="Aperçu caméra"></video>
+        <div class="guide" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      </div>
     </div>
-    <div class="panel">
-      <h2>Résultat</h2>
-      <div id="read" class="status" style="margin-top:0"></div>
+    <section class="panel result" aria-labelledby="result-title">
+      <h2 id="result-title">Carte détectée</h2>
+      <p id="read" class="status" role="status"></p>
+      <div class="result-empty">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <p>Scanne une carte ou recherche-la par nom.</p>
+      </div>
       <div id="cands" class="cands"></div>
       <div id="detail"></div>
-    </div>
+    </section>
   </section>
 
-  <section id="viewLib" class="hidden">
-    <div class="panel">
+  <section id="viewLib" class="panel library" aria-labelledby="library-title">
+    <div class="library-header">
+      <h2 id="library-title"><span class="icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 15 9 5 9-5"/><path d="m3 11.5 9 5 9-5"/></svg></span>Ma librairie</h2>
       <div class="totals">
-        <div>Valeur estimée <b id="totEur">0,00 €</b></div>
-        <div id="totCards" style="color:var(--mute)"></div>
-        <div style="margin-left:auto; display:flex; gap:8px; flex-wrap:wrap">
-          <input id="libFilter" placeholder="Filtrer…" aria-label="Filtrer">
-          <button id="btnRefresh">Actualiser les prix</button>
-          <a id="csvLink" href="/api/library.csv"><button type="button">Export CSV</button></a>
-        </div>
+        <span id="totCards"></span>
+        <span>Valeur estimée <b id="totEur" class="price">—</b></span>
       </div>
+      <div class="library-actions">
+        <input type="search" id="libFilter" placeholder="Rechercher dans ma librairie…" aria-label="Rechercher dans ma librairie">
+        <button id="btnRefresh">Actualiser les prix</button>
+        <a class="button" id="csvLink" href="/api/library.csv">Export CSV</a>
+      </div>
+    </div>
+    <div class="library-body">
       <div id="libBody" class="lib-grid"></div>
-      <div id="libEmpty" class="status">Rien pour l'instant. Scanne une première carte.</div>
+      <p id="libEmpty" class="status" role="status">Chargement de la librairie…</p>
+      <nav id="libPagination" class="library-pagination hidden" aria-label="Pages de la librairie">
+        <button id="libPrev" type="button" aria-controls="libBody" disabled>Précédent</button>
+        <p id="libPageStatus" class="status" role="status"></p>
+        <button id="libNext" type="button" aria-controls="libBody" disabled>Suivant</button>
+      </nav>
     </div>
   </section>
 </main>
@@ -221,12 +422,14 @@ const ygoImg = (card, big) => {
   const im = card.card_images?.[0]; const src = im && (big ? im.image_url : im.image_url_small);
   return src ? el('img', { src, alt: card.name || '', loading: 'lazy' }) : el('div', { class: 'ph' }, 'Pas d\'image');
 };
+const field = (label, control, className = '') => el('label', { class: `field-label ${className}` }, label, control);
 const edLabel = (s) => `${s.set_name} · ${s.set_code} · ${s.set_rarity}${s.set_rarity_code ? ' ' + s.set_rarity_code : ''}` + (Number(s.set_price) > 0 ? ' · ' + usd(Number(s.set_price)) : '');
 
 // ---------- Caméra ----------
 async function startCam(deviceId) {
   try {
     AUTO.prev = null; AUTO.count = 0;
+    $('camera').classList.remove('is-live');
     const old = $('video').srcObject; if (old) old.getTracks().forEach((t) => t.stop());
     const stream = await navigator.mediaDevices.getUserMedia({
       video: { deviceId: deviceId ? { exact: deviceId } : undefined, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false,
@@ -255,10 +458,15 @@ function grab() {
 // un mouvement avant de pouvoir relancer (évite de repayer l'IA en boucle sur la même image).
 const AUTO = { W: 80, H: 60, MS: 200, THRESH: 6, STABLE: 5, timer: null, prev: null, count: 0, armed: false };
 const autoCtx = Object.assign(document.createElement('canvas'), { width: AUTO.W, height: AUTO.H }).getContext('2d', { willReadFrequently: true });
+$('video').addEventListener('playing', () => $('camera').classList.add('is-live'));
+const scannerInView = () => {
+  const bounds = $('viewScan').getBoundingClientRect();
+  return bounds.bottom > 78 && bounds.top < window.innerHeight;
+};
 const hasResult = () => current !== null || $('cands').children.length > 0;
 function autoTick() {
   const v = $('video');
-  if (!$('autoScan').checked || $('btnScan').disabled || !v.videoWidth || $('viewScan').classList.contains('hidden')) { AUTO.prev = null; AUTO.count = 0; return; }
+  if (!$('autoScan').checked || $('btnScan').disabled || !v.videoWidth || !scannerInView()) { AUTO.prev = null; AUTO.count = 0; return; }
   autoCtx.drawImage(v, 0, 0, AUTO.W, AUTO.H);
   const px = autoCtx.getImageData(0, 0, AUTO.W, AUTO.H).data, lum = new Uint8Array(AUTO.W * AUTO.H);
   for (let i = 0; i < lum.length; i++) lum[i] = (px[i * 4] * 77 + px[i * 4 + 1] * 150 + px[i * 4 + 2] * 29) >> 8;
@@ -276,6 +484,7 @@ function stopAutoScan() { clearInterval(AUTO.timer); AUTO.timer = null; AUTO.pre
 
 // ---------- Scan ----------
 async function scan() {
+  if ($('btnScan').disabled) return;
   const photo = grab();
   if (!photo) return setStatus('Pas d\'image caméra.', 'err');
   lastPhoto = photo; $('btnScan').disabled = true; clearResult();
@@ -300,17 +509,28 @@ async function scan() {
 }
 $('btnScan').addEventListener('click', scan);
 document.addEventListener('keydown', (e) => {
-  if (e.code === 'Space' && !/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName) && !$('viewScan').classList.contains('hidden')) { e.preventDefault(); scan(); }
+  if (e.code === 'Space' && !e.target.closest('input, select, textarea, button, a, summary') && scannerInView() && !$('btnScan').disabled) { e.preventDefault(); scan(); }
 });
 $('manual').addEventListener('submit', async (e) => {
   e.preventDefault();
   const name = $('mName').value.trim(), localId = $('mNum').value.trim();
   if (!name && (!localId || game === 'yugioh')) return;
+  lastPhoto = null;
   clearResult(); setStatus('Recherche dans la base…');
   try {
     if (game === 'yugioh') await searchYgo({ name, setCode: localId });
     else await search({ name, localId, lang: $('mLang').value });
   } catch (err) { setStatus(err.message, 'err'); }
+});
+
+$('quickSearch').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const name = $('quickName').value.trim();
+  if (!name) return;
+  show('scan');
+  $('mName').value = name;
+  $('mNum').value = '';
+  $('manual').requestSubmit();
 });
 
 function clearResult() { $('cands').replaceChildren(); $('detail').replaceChildren(); $('read').textContent = ''; current = null; }
@@ -322,7 +542,8 @@ async function search(q) {
   if (!res.candidates.length) { setStatus('Aucune carte trouvée. Corrige le nom ou le numéro à la main.', 'err'); return; }
   const sure = res.candidates.length === 1 || (res.candidates[0]._score >= 4 && (res.candidates[1]?._score ?? 0) < 4);
   setStatus(sure ? 'Carte identifiée.' : `${res.candidates.length} cartes possibles : choisis la bonne.`, sure ? 'ok' : '');
-  $('cands').replaceChildren(...res.candidates.map((c) =>
+  const alternatives = res.candidates.length > 1 ? res.candidates : [];
+  $('cands').replaceChildren(...alternatives.map((c) =>
     el('button', { class: 'cand', 'aria-pressed': 'false', 'data-id': c.id, onclick: () => select(c) },
       cardImg(c), el('small', {}, c.name), el('small', {}, `${c.set?.name || ''} · ${c.localId}`), el('small', {}, eur(c._prices.normal.eur ?? c._prices.holo.eur)))));
   if (sure) select(res.candidates[0]);
@@ -334,7 +555,8 @@ async function searchYgo(q) {
   if (!res.candidates.length) { setStatus('Aucune carte trouvée. Corrige le nom à la main (en anglais).', 'err'); return; }
   const sure = res.candidates.length === 1 || (res.candidates[0]._score >= 3 && (res.candidates[1]?._score ?? 0) < 3);
   setStatus(sure ? 'Carte identifiée.' : `${res.candidates.length} cartes possibles : choisis la bonne.`, sure ? 'ok' : '');
-  $('cands').replaceChildren(...res.candidates.map((c) =>
+  const alternatives = res.candidates.length > 1 ? res.candidates : [];
+  $('cands').replaceChildren(...alternatives.map((c) =>
     el('button', { class: 'cand', 'aria-pressed': 'false', 'data-id': c.id, onclick: () => selectYgo(c, q.setCode) },
       ygoImg(c), el('small', {}, c.name), el('small', {}, c.type || ''), el('small', {}, c._prices.eur != null ? eur(c._prices.eur) : usd(c._prices.usd)))));
   if (sure) selectYgo(res.candidates[0], q.setCode);
@@ -346,6 +568,30 @@ function selectYgo(card, setCode) {
   renderYgoDetail();
 }
 
+function renderCardResult({ card, preview, metadata, estimate, secondary, fields, add, info }) {
+  const reset = el('button', { onclick: () => {
+    clearResult();
+    lastPhoto = null;
+    $('mName').value = '';
+    $('mNum').value = '';
+    setStatus('Place la carte à plat dans le cadre, sans reflet.');
+    const next = $('btnScan').disabled ? $('mName') : $('btnScan');
+    next.focus();
+  } }, 'Nouvelle carte');
+  $('detail').replaceChildren(el('div', { class: 'detail' },
+    el('div', { class: 'result-summary' },
+      preview,
+      el('div', {},
+        el('h3', {}, card.name),
+        el('p', { class: 'metadata' }, metadata.filter(Boolean).join(' · ')),
+        el('div', { class: 'valuation' },
+          el('div', {}, el('small', {}, 'Valeur estimée'), estimate),
+          el('div', {}, el('small', {}, secondary.label), secondary.value)))),
+    el('div', { class: 'row result-form' }, fields),
+    el('div', { class: 'row result-actions' }, add, reset),
+    el('details', { class: 'result-details' }, el('summary', {}, 'Détails de la carte et des prix'), info)));
+}
+
 function renderYgoDetail() {
   const { card, setCode } = current, sets = card.card_sets || [];
   // Pré-sélection : l'édition dont le code correspond à celui lu (code exact, sinon même préfixe).
@@ -353,13 +599,13 @@ function renderYgoDetail() {
   let guess = want ? sets.findIndex((s) => s.set_code.toLowerCase() === want) : -1;
   if (want && guess < 0) guess = sets.findIndex((s) => s.set_code.toLowerCase().split('-')[0] === pre);
   const selEd = sets.length
-    ? el('select', { 'aria-label': 'Édition', style: 'flex:1 1 100%' }, el('option', { value: '' }, 'Édition non précisée'),
+    ? el('select', { 'aria-label': 'Édition' }, el('option', { value: '' }, 'Édition non précisée'),
         sets.map((s, i) => el('option', { value: String(i), selected: i === guess }, edLabel(s))))
     : el('span', { style: 'color:var(--mute)' }, 'Édition inconnue');
   const selCond = el('select', { 'aria-label': 'État' }, CONDITIONS.map((k) => el('option', { value: k, selected: k === 'NM' }, k)));
-  const qty = el('input', { type: 'number', min: 1, value: 1, 'aria-label': 'Quantité', style: 'flex:0 1 70px' });
+  const qty = el('input', { type: 'number', min: 1, value: 1, 'aria-label': 'Quantité' });
   const p = card._prices || {};
-  const price = el('div', { class: 'price' }, p.eur != null ? eur(p.eur) : (p.usd != null ? usd(p.usd) : 'Prix inconnu'));
+  const price = el('strong', { class: 'price' }, p.eur != null ? eur(p.eur) : (p.usd != null ? usd(p.usd) : 'Prix inconnu'));
   const cp = card.card_prices?.[0] || {};
   const sub = el('div', { style: 'color:var(--mute)' }, `Cardmarket ${eur(p.eur)} · TCGplayer ${usd(p.usd)}` + (Number(cp.ebay_price) > 0 ? ` · eBay ${usd(Number(cp.ebay_price))}` : ''));
   const rows = [
@@ -374,13 +620,20 @@ function renderYgoDetail() {
       setStatus(`${card.name} ajoutée à la librairie Yu-Gi-Oh!.`, 'ok'); await loadYgoLibrary(); clearResult(); lastPhoto = null;
     } catch (e) { setStatus(e.message, 'err'); add.disabled = false; }
   } }, 'Ajouter à la librairie');
-  $('detail').replaceChildren(el('div', { class: 'detail' },
-    el('div', {}, lastPhoto ? el('img', { src: lastPhoto, alt: card.name || '' }) : ygoImg(card, true)),
-    el('div', {},
-      el('h3', {}, card.name), price, sub,
-      el('div', { class: 'row' }, selEd, selCond, qty, add),
+  renderCardResult({
+    card,
+    preview: card.card_images?.[0]?.image_url ? ygoImg(card, true) : lastPhoto ? el('img', { src: lastPhoto, alt: card.name }) : ygoImg(card, true),
+    metadata: ['Yu-Gi-Oh!', card.type, sets[guess]?.set_name],
+    estimate: price,
+    secondary: { label: 'TCGplayer', value: el('strong', {}, usd(p.usd)) },
+    fields: [sets.length ? field('Édition', selEd) : selEd, field('État', selCond), field('Quantité', qty, 'quantity')],
+    add,
+    info: [
+      sub,
       el('dl', {}, rows.flatMap(([k, val]) => [el('dt', {}, k), el('dd', {}, String(val))])),
-      card.desc ? el('div', { class: 'atk', style: 'white-space:pre-line' }, el('em', {}, card.desc)) : null)));
+      card.desc ? el('div', { class: 'atk', style: 'white-space:pre-line' }, el('em', {}, card.desc)) : null,
+    ],
+  });
 }
 
 async function select(cand) {
@@ -396,12 +649,15 @@ function renderDetail() {
   const avail = Object.keys(VARIANTS).filter((k) => v[k]); const opts = avail.length ? avail : Object.keys(VARIANTS);
   const selVar = el('select', { 'aria-label': 'Variante' }, opts.map((k) => el('option', { value: k }, VARIANTS[k])));
   const selCond = el('select', { 'aria-label': 'État' }, CONDITIONS.map((k) => el('option', { value: k, selected: k === 'NM' }, k)));
-  const qty = el('input', { type: 'number', min: 1, value: 1, 'aria-label': 'Quantité', style: 'flex:0 1 70px' });
-  const price = el('div', { class: 'price' }), sub = el('div', { style: 'color:var(--mute)' });
+  const qty = el('input', { type: 'number', min: 1, value: 1, 'aria-label': 'Quantité' });
+  const price = el('strong', { class: 'price' }), average = el('strong'), sub = el('p', { class: 'metadata' });
   const showPrice = () => {
     const p = card._prices[selVar.value];
     price.textContent = p.eur != null ? eur(p.eur) : (p.usd != null ? usd(p.usd) : 'Prix inconnu');
     const cm = card._prices.cardmarket || {};
+    const hasFoilPrice = cm.foilTendance != null || card.pricing?.cardmarket?.['avg-holo'] > 0;
+    const useFoil = selVar.value === 'reverse' || (selVar.value === 'holo' && v.normal !== false && hasFoilPrice);
+    average.textContent = eur(useFoil ? cm.foilMoyenne30j : cm.moyenne30j);
     sub.textContent = `Cardmarket : tendance ${eur(cm.tendance)} · moy. 30 j ${eur(cm.moyenne30j)} · plus bas ${eur(cm.bas)} · foil ${eur(cm.foilTendance)} — TCGplayer ${usd(p.usd)}` + (card._prices.updated ? ` · maj ${card._prices.updated.slice(0, 10)}` : '');
   };
   selVar.addEventListener('change', showPrice); showPrice();
@@ -419,22 +675,46 @@ function renderDetail() {
       setStatus(`${card.name} ajoutée à la librairie.`, 'ok'); await loadLibrary(); clearResult(); lastPhoto = null;
     } catch (e) { setStatus(e.message, 'err'); add.disabled = false; }
   } }, 'Ajouter à la librairie');
-  $('detail').replaceChildren(el('div', { class: 'detail' },
-    el('div', {}, lastPhoto ? el('img', { src: lastPhoto, alt: card.name || '' }) : cardImg(card, 'high')),
-    el('div', {},
-      el('h3', {}, card.name), price, sub,
-      el('div', { class: 'row' }, selVar, selCond, qty, add),
+  const number = card.localId && `n° ${card.localId}${card.set?.cardCount?.official ? '/' + card.set.cardCount.official : ''}`;
+  renderCardResult({
+    card,
+    preview: card.image ? cardImg(card, 'high') : lastPhoto ? el('img', { src: lastPhoto, alt: card.name }) : cardImg(card),
+    metadata: ['Pokémon', card.set?.name, number, card.rarity],
+    estimate: price,
+    secondary: { label: 'Moyenne sur 30 j', value: average },
+    fields: [field('Variante', selVar), field('État', selCond), field('Quantité', qty, 'quantity')],
+    add,
+    info: [
+      sub,
       el('dl', {}, rows.flatMap(([k, val]) => [el('dt', {}, k), el('dd', {}, val)])),
-      (card.abilities || []).map((a) => el('div', { class: 'atk' }, el('b', {}, `${a.type || 'Talent'} : ${a.name}`), el('em', {}, a.effect || ''))),
-      (card.attacks || []).map((a) => el('div', { class: 'atk' }, el('b', {}, `${a.name}${a.damage ? ' — ' + a.damage : ''}`), el('em', {}, [(a.cost || []).join(' '), a.effect].filter(Boolean).join(' · ')))),
+      ...(card.abilities || []).map((a) => el('div', { class: 'atk' }, el('b', {}, `${a.type || 'Talent'} : ${a.name}`), el('em', {}, a.effect || ''))),
+      ...(card.attacks || []).map((a) => el('div', { class: 'atk' }, el('b', {}, `${a.name}${a.damage ? ' — ' + a.damage : ''}`), el('em', {}, [(a.cost || []).join(' '), a.effect].filter(Boolean).join(' · ')))),
       card.effect ? el('div', { class: 'atk' }, el('em', {}, card.effect)) : null,
-      card.description ? el('div', { class: 'atk' }, el('em', {}, card.description)) : null)));
+      card.description ? el('div', { class: 'atk' }, el('em', {}, card.description)) : null,
+    ],
+  });
 }
 
 // ---------- Librairie ----------
+const LIBRARY_PAGE_SIZE = 12;
+let libraryPage = 1;
 const unit = (e) => e.prices?.[e.variant]?.eur ?? null;
 async function loadLibrary() { library = await api('/api/library'); renderLibrary(); }
 async function loadYgoLibrary() { ygoLibrary = await api('/api/yugioh/library'); renderLibrary(); }
+function renderLibraryEmpty(count, query) {
+  $('libEmpty').classList.toggle('hidden', count > 0);
+  $('libEmpty').textContent = query ? 'Aucune carte ne correspond à cette recherche.' : 'Cette librairie est vide.';
+}
+function paginateLibrary(rows) {
+  const pages = Math.max(1, Math.ceil(rows.length / LIBRARY_PAGE_SIZE));
+  libraryPage = Math.min(Math.max(1, libraryPage), pages);
+  $('libPagination').classList.toggle('hidden', pages === 1);
+  $('libPrev').disabled = libraryPage === 1;
+  $('libNext').disabled = libraryPage === pages;
+  $('libPageStatus').textContent = pages > 1 ? `Page ${libraryPage} sur ${pages}` : '';
+  const start = (libraryPage - 1) * LIBRARY_PAGE_SIZE;
+  return rows.slice(start, start + LIBRARY_PAGE_SIZE);
+}
 function renderLibrary() {
   $('csvLink').setAttribute('href', game === 'yugioh' ? '/api/yugioh/library.csv' : '/api/library.csv');
   if (game === 'yugioh') return renderYgoLibrary();
@@ -444,9 +724,8 @@ function renderLibrary() {
   $('totEur').textContent = eur(total);
   $('totCards').textContent = `${count} carte${count > 1 ? 's' : ''}` + (library.some((e) => unit(e) == null) ? ' · certaines sans prix en euros' : '');
   $('libCount').textContent = count ? `(${count})` : '';
-  $('libValue').textContent = count ? eur(total) : '';
-  $('libEmpty').classList.toggle('hidden', library.length > 0);
-  $('libBody').replaceChildren(...rows.map((e) => {
+  renderLibraryEmpty(rows.length, f);
+  $('libBody').replaceChildren(...paginateLibrary(rows).map((e) => {
     const patch = async (body) => { try { await api('/api/library/' + e.entryId, { method: 'PATCH', body }); await loadLibrary(); } catch (err) { alert(err.message); } };
     const p = e.prices?.[e.variant] || {};
     return el('div', { class: 'lib-card' },
@@ -474,14 +753,13 @@ function renderYgoLibrary() {
   $('totEur').textContent = eur(total);
   $('totCards').textContent = `${count} carte${count > 1 ? 's' : ''}` + (lib.some((e) => u(e) == null) ? ' · certaines sans prix en euros' : '');
   $('libCount').textContent = count ? `(${count})` : '';
-  $('libValue').textContent = count ? eur(total) : '';
-  $('libEmpty').classList.toggle('hidden', lib.length > 0);
-  $('libBody').replaceChildren(...rows.map((e) => {
+  renderLibraryEmpty(rows.length, f);
+  $('libBody').replaceChildren(...paginateLibrary(rows).map((e) => {
     const patch = async (body) => { try { await api('/api/yugioh/library/' + e.entryId, { method: 'PATCH', body }); await loadYgoLibrary(); } catch (err) { alert(err.message); } };
     const sets = e.card.card_sets || [], p = e.prices || {};
     const cur = sets.findIndex((s) => s.set_code === e.setCode && s.set_rarity === e.setRarity);
     const ed = sets.length
-      ? el('select', { 'aria-label': 'Édition', onchange: (ev) => { const s = sets[Number(ev.target.value)]; patch({ setCode: s ? s.set_code : null, setRarity: s ? s.set_rarity : null }); } },
+      ? el('select', { 'aria-label': 'Édition', onchange: (ev) => { const s = sets[ev.target.value]; patch({ setCode: s ? s.set_code : null, setRarity: s ? s.set_rarity : null }); } },
           el('option', { value: '' }, 'Édition non précisée'), sets.map((s, i) => el('option', { value: String(i), selected: i === cur }, edLabel(s))))
       : el('span', { style: 'color:var(--mute)' }, 'Édition inconnue');
     return el('div', { class: 'lib-card' },
@@ -501,7 +779,13 @@ function renderYgoLibrary() {
           el('input', { type: 'number', min: 1, value: e.qty, 'aria-label': 'Quantité', onchange: (ev) => patch({ qty: ev.target.value }) }))));
   }));
 }
-$('libFilter').addEventListener('input', renderLibrary);
+function changeLibraryPage(page) {
+  libraryPage = page;
+  renderLibrary();
+}
+$('libFilter').addEventListener('input', () => changeLibraryPage(1));
+$('libPrev').addEventListener('click', () => changeLibraryPage(libraryPage - 1));
+$('libNext').addEventListener('click', () => changeLibraryPage(libraryPage + 1));
 $('btnRefresh').addEventListener('click', async (e) => {
   e.target.disabled = true; e.target.textContent = 'Actualisation…';
   try {
@@ -513,8 +797,11 @@ $('btnRefresh').addEventListener('click', async (e) => {
 
 // ---------- Onglets ----------
 function show(tab) {
-  $('viewScan').classList.toggle('hidden', tab !== 'scan'); $('viewLib').classList.toggle('hidden', tab !== 'lib');
-  $('tabScan').setAttribute('aria-selected', String(tab === 'scan')); $('tabLib').setAttribute('aria-selected', String(tab === 'lib'));
+  const libraryView = tab === 'lib';
+  $('tabScan').removeAttribute('aria-current');
+  $('tabLib').removeAttribute('aria-current');
+  $(libraryView ? 'tabLib' : 'tabScan').setAttribute('aria-current', 'location');
+  $(libraryView ? 'viewLib' : 'scanner').scrollIntoView({ block: 'start' });
 }
 $('tabScan').addEventListener('click', () => show('scan'));
 $('tabLib').addEventListener('click', () => show('lib'));
@@ -523,15 +810,15 @@ $('tabLib').addEventListener('click', () => show('lib'));
 function setGame(g) {
   if (g === game) return;
   game = g; clearResult(); lastPhoto = null; AUTO.armed = false;
-  $('gamePokemon').setAttribute('aria-selected', String(g === 'pokemon')); $('gameYgo').setAttribute('aria-selected', String(g === 'yugioh'));
+  $('gamePokemon').setAttribute('aria-pressed', String(g === 'pokemon')); $('gameYgo').setAttribute('aria-pressed', String(g === 'yugioh'));
   const y = g === 'yugioh';
-  $('mName').placeholder = y ? 'Nom anglais (ex. Dark Magician)' : 'Nom (ex. Dracaufeu)';
-  $('mNum').placeholder = y ? 'Code (ex. LOB-001)' : 'N° (ex. 136)';
+  $('mName').placeholder = y ? 'Nom anglais' : 'Nom de la carte';
+  $('mNum').placeholder = y ? 'Code du set' : 'N°';
   $('mNum').setAttribute('aria-label', y ? 'Code de set' : 'Numéro');
   $('mLang').classList.toggle('hidden', y);
   $('libFilter').value = '';
   setStatus('Place la carte dans le cadre, bien à plat, sans reflet.');
-  renderLibrary();
+  changeLibraryPage(1);
 }
 $('gamePokemon').addEventListener('click', () => setGame('pokemon'));
 $('gameYgo').addEventListener('click', () => setGame('yugioh'));
@@ -541,8 +828,8 @@ $('gameYgo').addEventListener('click', () => setGame('yugioh'));
   try { const s = await api('/api/status'); $('keyWarn').classList.toggle('hidden', s.hasKey); $('btnScan').disabled = !s.hasKey;
     if (s.hasKey) { $('autoScan').disabled = false; $('autoScan').checked = true; startAutoScan(); } } catch {}
   $('autoScan').addEventListener('change', (e) => (e.target.checked ? startAutoScan() : stopAutoScan()));
-  loadLibrary().catch(() => {});
-  loadYgoLibrary().catch(() => {});
+  loadLibrary().catch(() => { if (game === 'pokemon') $('libEmpty').textContent = 'Impossible de charger la librairie Pokémon.'; });
+  loadYgoLibrary().catch(() => { if (game === 'yugioh') $('libEmpty').textContent = 'Impossible de charger la librairie Yu-Gi-Oh!'; });
 })();
 </script>
 </body>
