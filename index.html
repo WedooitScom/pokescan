@@ -5,66 +5,92 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PokéScan</title>
 <style>
-  :root { --bg:#12141a; --panel:#1b1e27; --line:#2c3040; --text:#e8eaf0; --mute:#9097a8; --accent:#f2c14e; --ok:#5fcf8a; --bad:#ef6b6b; }
+  :root {
+    --bg:#12141a; --panel:#1b1e27; --line:#2c3040; --line2:#3a3f52;
+    --text:#e8eaf0; --mute:#9097a8; --accent:#f2c14e; --accent-dim:#d9ab3e;
+    --ok:#5fcf8a; --bad:#ef6b6b; --shadow: 0 10px 28px -16px rgba(4,5,9,.7);
+  }
   * { box-sizing: border-box; }
-  body { margin:0; font:15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
-  header { display:flex; align-items:center; gap:16px; padding:12px 20px; border-bottom:1px solid var(--line); }
-  header h1 { font-size:18px; margin:0; letter-spacing:.3px; }
+  html { color-scheme: dark; }
+  a { color:inherit; text-decoration:none; }
+  body {
+    margin:0; font:15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: radial-gradient(900px 480px at 12% -12%, rgba(242,193,78,.06), transparent 60%), var(--bg);
+    color:var(--text); -webkit-font-smoothing:antialiased;
+  }
+  header { display:flex; flex-wrap:wrap; align-items:center; gap:14px; padding:14px 22px; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:10; background:rgba(18,20,26,.9); backdrop-filter:blur(8px); }
+  header h1 { font-size:19px; margin:0; letter-spacing:-.2px; font-weight:700; }
   header h1 span { color:var(--accent); }
+  .switch { display:flex; gap:2px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:3px; }
+  .switch button { background:transparent; border:none; border-radius:7px; padding:7px 14px; font-weight:600; font-size:13.5px; color:var(--mute); cursor:pointer; transition:background-color .15s ease, color .15s ease; }
+  .switch button[aria-selected="true"] { background:var(--accent); color:#1a1400; }
+  .switch button:not([aria-selected="true"]):hover { color:var(--text); background:var(--line); }
   nav { display:flex; gap:6px; margin-left:auto; }
   button, select, input { font:inherit; color:inherit; }
-  button { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:8px 14px; cursor:pointer; }
+  button { background:var(--panel); border:1px solid var(--line); border-radius:9px; padding:9px 15px; cursor:pointer; transition:border-color .15s ease, background-color .15s ease, transform .1s ease; }
   button:hover { border-color:var(--mute); }
+  button:active { transform:scale(.97); }
   button.primary { background:var(--accent); color:#1a1400; border-color:var(--accent); font-weight:600; }
+  button.primary:hover { background:var(--accent-dim); border-color:var(--accent-dim); }
   button.tab[aria-selected="true"] { border-color:var(--accent); color:var(--accent); }
-  button:disabled { opacity:.5; cursor:default; }
+  button:disabled { opacity:.5; cursor:default; transform:none; }
   button.link { background:none; border:none; padding:2px 6px; color:var(--mute); }
   button.link:hover { color:var(--bad); }
-  input, select { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px 10px; min-width:0; }
-  main { padding:20px; max-width:1300px; margin:0 auto; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:4px; }
+  input, select { background:var(--bg); border:1px solid var(--line); border-radius:9px; padding:9px 11px; min-width:0; transition:border-color .15s ease; }
+  input:hover, select:hover { border-color:var(--line2); }
+  main { padding:24px; max-width:1300px; margin:0 auto; }
   .hidden { display:none !important; }
   .scan { display:grid; grid-template-columns:minmax(320px, 1fr) minmax(320px, 1fr); gap:20px; align-items:start; }
-  @media (max-width: 860px) { .scan { grid-template-columns:1fr; } }
-  .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; }
-  .cam { position:relative; background:#000; border-radius:10px; overflow:hidden; aspect-ratio:4/3; }
+  @media (max-width: 860px) { .scan { grid-template-columns:1fr; } header { padding:12px 16px; } }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; box-shadow:var(--shadow); }
+  .cam { position:relative; background:#0a0b10; border-radius:11px; overflow:hidden; aspect-ratio:4/3; }
   .cam video { width:100%; height:100%; object-fit:cover; display:block; }
   .cam .guide { position:absolute; top:50%; left:50%; height:86%; aspect-ratio:63/88; transform:translate(-50%,-50%); border:2px dashed rgba(242,193,78,.8); border-radius:14px; pointer-events:none; }
   .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:12px; }
   .row > input, .row > select { flex:1; }
   .status { margin-top:12px; color:var(--mute); min-height:1.4em; }
   .status.err { color:var(--bad); } .status.ok { color:var(--ok); }
-  h2 { font-size:15px; margin:0 0 10px; color:var(--mute); font-weight:600; text-transform:uppercase; letter-spacing:.6px; }
+  h2 { font-size:12.5px; margin:0 0 10px; color:var(--mute); font-weight:600; text-transform:uppercase; letter-spacing:.8px; }
   .cands { display:grid; grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); gap:10px; }
-  .cand { background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:6px; cursor:pointer; text-align:left; }
-  .cand[aria-pressed="true"] { border-color:var(--accent); }
-  .cand img, .ph { width:100%; aspect-ratio:63/88; object-fit:contain; border-radius:6px; background:#0b0c10; display:block; }
-  .ph { display:flex; align-items:center; justify-content:center; color:var(--mute); font-size:12px; }
+  .cand { background:var(--bg); border:1px solid var(--line); border-radius:11px; padding:7px; cursor:pointer; text-align:left; transition:border-color .15s ease, transform .15s ease, box-shadow .15s ease; }
+  .cand:hover { border-color:var(--line2); transform:translateY(-2px); box-shadow:var(--shadow); }
+  .cand[aria-pressed="true"] { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; }
+  .cand img, .ph { width:100%; aspect-ratio:63/88; object-fit:contain; border-radius:7px; background:#0b0c10; display:block; }
+  .ph { display:flex; align-items:center; justify-content:center; color:var(--mute); font-size:12px; border:1px dashed var(--line); }
   .cand small { display:block; color:var(--mute); margin-top:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .detail { display:grid; grid-template-columns:150px 1fr; gap:14px; margin-top:14px; }
-  .detail img { width:100%; border-radius:8px; }
-  .detail h3 { margin:0 0 4px; font-size:18px; }
-  dl { display:grid; grid-template-columns:auto 1fr; gap:3px 12px; margin:8px 0; }
+  .detail { display:grid; grid-template-columns:160px 1fr; gap:16px; margin-top:14px; }
+  .detail img { width:100%; border-radius:10px; box-shadow:var(--shadow); }
+  .detail h3 { margin:0 0 4px; font-size:19px; letter-spacing:-.1px; }
+  dl { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; margin:10px 0; font-size:14px; }
   dt { color:var(--mute); } dd { margin:0; }
-  .atk { border-top:1px solid var(--line); padding:6px 0; }
+  .atk { border-top:1px solid var(--line); padding:8px 0; margin-top:4px; }
   .atk b { margin-right:8px; } .atk em { color:var(--mute); font-style:normal; }
   table { width:100%; border-collapse:collapse; }
-  th, td { padding:8px 10px; text-align:left; border-bottom:1px solid var(--line); vertical-align:middle; }
-  th { color:var(--mute); font-weight:600; font-size:13px; }
+  th, td { padding:10px 10px; text-align:left; border-bottom:1px solid var(--line); vertical-align:middle; }
+  th { color:var(--mute); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.4px; }
   td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
-  td img { height:56px; border-radius:4px; display:block; }
-  .price { font-size:20px; font-weight:700; color:var(--accent); }
-  .totals { display:flex; gap:24px; flex-wrap:wrap; align-items:baseline; margin-bottom:14px; }
-  .totals b { font-size:22px; color:var(--accent); }
+  tbody tr { transition:background-color .12s ease; }
+  tbody tr:hover { background:rgba(255,255,255,.025); }
+  td img { height:56px; border-radius:5px; display:block; }
+  td .ph { height:56px; width:40px; font-size:8px; line-height:1.1; padding:2px; border-radius:5px; }
+  .price { font-size:26px; font-weight:700; color:var(--accent); letter-spacing:-.3px; font-variant-numeric:tabular-nums; }
+  .totals { display:flex; gap:24px; flex-wrap:wrap; align-items:baseline; margin-bottom:16px; }
+  .totals b { font-size:24px; color:var(--accent); font-variant-numeric:tabular-nums; }
   .tablewrap { overflow-x:auto; }
-  .warn { background:#3a2c0d; border:1px solid #6b5216; padding:10px 14px; border-radius:8px; margin-bottom:16px; }
+  .warn { background:#2e2409; border:1px solid #5c4714; color:#eccb84; padding:11px 15px; border-radius:10px; margin-bottom:16px; }
 </style>
 </head>
 <body>
 <header>
   <h1>Poké<span>Scan</span></h1>
+  <div role="tablist" aria-label="Jeu" class="switch">
+    <button id="gamePokemon" aria-selected="true">Pokémon</button>
+    <button id="gameYgo" aria-selected="false">Yu-Gi-Oh!</button>
+  </div>
   <nav>
     <button class="tab" id="tabScan" aria-selected="true">Scanner</button>
-    <button class="tab" id="tabLib" aria-selected="false">Librairie <span id="libCount"></span></button>
+    <button class="tab" id="tabLib" aria-selected="false">Librairie <span id="libCount"></span> <span id="libValue" style="color:var(--mute)"></span></button>
   </nav>
 </header>
 <main>
@@ -76,6 +102,7 @@
       <div class="row">
         <select id="camSel" aria-label="Caméra"></select>
         <button class="primary" id="btnScan">Scanner (espace)</button>
+        <label style="flex:0 0 auto; display:flex; align-items:center; gap:6px"><input type="checkbox" id="autoScan" disabled> Scan auto</label>
       </div>
       <div class="status" id="status">Place la carte dans le cadre, bien à plat, sans reflet.</div>
       <h2 style="margin-top:18px">Recherche manuelle</h2>
@@ -102,11 +129,11 @@
         <div style="margin-left:auto; display:flex; gap:8px; flex-wrap:wrap">
           <input id="libFilter" placeholder="Filtrer…" aria-label="Filtrer">
           <button id="btnRefresh">Actualiser les prix</button>
-          <a href="/api/library.csv"><button type="button">Export CSV</button></a>
+          <a id="csvLink" href="/api/library.csv"><button type="button">Export CSV</button></a>
         </div>
       </div>
       <div class="tablewrap"><table>
-        <thead><tr><th></th><th>Carte</th><th>Extension</th><th>Rareté</th><th>Variante</th><th>État</th><th class="n">Qté</th><th class="n">Prix</th><th class="n">Total</th><th></th></tr></thead>
+        <thead id="libHead"></thead>
         <tbody id="libBody"></tbody>
       </table></div>
       <div id="libEmpty" class="status">Rien pour l'instant. Scanne une première carte.</div>
@@ -142,11 +169,17 @@ const cardImg = (card, q) => imgUrl(card, q)
 const VARIANTS = { normal: 'Normale', holo: 'Holo', reverse: 'Reverse' };
 const CONDITIONS = ['Mint', 'NM', 'EX', 'GD', 'LP', 'PL', 'Poor'];
 
-let lastPhoto = null, current = null, searchLang = 'fr', library = [];
+let lastPhoto = null, current = null, searchLang = 'fr', library = [], ygoLibrary = [], game = 'pokemon';
+const ygoImg = (card, big) => {
+  const im = card.card_images?.[0]; const src = im && (big ? im.image_url : im.image_url_small);
+  return src ? el('img', { src, alt: card.name || '', loading: 'lazy' }) : el('div', { class: 'ph' }, 'Pas d\'image');
+};
+const edLabel = (s) => `${s.set_name} · ${s.set_code} · ${s.set_rarity}${s.set_rarity_code ? ' ' + s.set_rarity_code : ''}` + (Number(s.set_price) > 0 ? ' · ' + usd(Number(s.set_price)) : '');
 
 // ---------- Caméra ----------
 async function startCam(deviceId) {
   try {
+    AUTO.prev = null; AUTO.count = 0;
     const old = $('video').srcObject; if (old) old.getTracks().forEach((t) => t.stop());
     const stream = await navigator.mediaDevices.getUserMedia({
       video: { deviceId: deviceId ? { exact: deviceId } : undefined, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false,
@@ -169,6 +202,31 @@ function grab() {
   return c.toDataURL('image/jpeg', 0.9);
 }
 
+// ---------- Scan auto (stabilité de l'image) ----------
+// Compare deux images successives en basse résolution ; si l'image ne bouge plus ~1 s, lance un scan.
+// Ne déclenche jamais si un résultat est affiché ou si un scan tourne. Après un scan auto, attend
+// un mouvement avant de pouvoir relancer (évite de repayer l'IA en boucle sur la même image).
+const AUTO = { W: 80, H: 60, MS: 200, THRESH: 6, STABLE: 5, timer: null, prev: null, count: 0, armed: false };
+const autoCtx = Object.assign(document.createElement('canvas'), { width: AUTO.W, height: AUTO.H }).getContext('2d', { willReadFrequently: true });
+const hasResult = () => current !== null || $('cands').children.length > 0;
+function autoTick() {
+  const v = $('video');
+  if (!$('autoScan').checked || $('btnScan').disabled || !v.videoWidth || $('viewScan').classList.contains('hidden')) { AUTO.prev = null; AUTO.count = 0; return; }
+  autoCtx.drawImage(v, 0, 0, AUTO.W, AUTO.H);
+  const px = autoCtx.getImageData(0, 0, AUTO.W, AUTO.H).data, lum = new Uint8Array(AUTO.W * AUTO.H);
+  for (let i = 0; i < lum.length; i++) lum[i] = (px[i * 4] * 77 + px[i * 4 + 1] * 150 + px[i * 4 + 2] * 29) >> 8;
+  if (!AUTO.prev) { AUTO.prev = lum; return; } // première image depuis le (re)démarrage : rien à comparer encore, ne pas armer
+  let diff = 0; for (let i = 0; i < lum.length; i++) diff += Math.abs(lum[i] - AUTO.prev[i]); diff /= lum.length;
+  AUTO.prev = lum;
+  if (diff >= AUTO.THRESH) { AUTO.count = 0; AUTO.armed = true; return; }
+  if (!AUTO.armed || hasResult()) return;
+  AUTO.count++;
+  if (AUTO.count === 2) setStatus('Carte détectée, ne bouge plus…');
+  if (AUTO.count >= AUTO.STABLE) { AUTO.count = 0; AUTO.armed = false; setStatus('Carte détectée, analyse…'); scan(); }
+}
+function startAutoScan() { if (!AUTO.timer) AUTO.timer = setInterval(autoTick, AUTO.MS); }
+function stopAutoScan() { clearInterval(AUTO.timer); AUTO.timer = null; AUTO.prev = null; AUTO.count = 0; }
+
 // ---------- Scan ----------
 async function scan() {
   const photo = grab();
@@ -176,8 +234,16 @@ async function scan() {
   lastPhoto = photo; $('btnScan').disabled = true; clearResult();
   try {
     setStatus('Lecture de la carte…');
-    const id = await api('/api/identify', { method: 'POST', body: { image: photo } });
+    const g = game;
+    const id = await api('/api/identify', { method: 'POST', body: { image: photo, game: g } });
     if (!id.is_card || !id.name) { setStatus('Je ne vois pas de carte lisible. Rapproche-la et évite les reflets.', 'err'); return; }
+    if (g === 'yugioh') {
+      $('read').textContent = `Lu : ${id.name}${id.set_code ? ' · ' + id.set_code : ''}`;
+      $('mName').value = id.name; $('mNum').value = id.set_code || '';
+      setStatus('Recherche dans la base…');
+      await searchYgo({ name: id.name, setCode: id.set_code });
+      return;
+    }
     $('read').textContent = `Lu : ${id.name}${id.number ? ' · n° ' + id.number + (id.set_total ? '/' + id.set_total : '') : ''} · ${String(id.language || '?').toUpperCase()}`;
     $('mName').value = id.name; $('mNum').value = id.number || '';
     setStatus('Recherche dans la base…');
@@ -192,9 +258,12 @@ document.addEventListener('keydown', (e) => {
 $('manual').addEventListener('submit', async (e) => {
   e.preventDefault();
   const name = $('mName').value.trim(), localId = $('mNum').value.trim();
-  if (!name && !localId) return;
+  if (!name && (!localId || game === 'yugioh')) return;
   clearResult(); setStatus('Recherche dans la base…');
-  try { await search({ name, localId, lang: $('mLang').value }); } catch (err) { setStatus(err.message, 'err'); }
+  try {
+    if (game === 'yugioh') await searchYgo({ name, setCode: localId });
+    else await search({ name, localId, lang: $('mLang').value });
+  } catch (err) { setStatus(err.message, 'err'); }
 });
 
 function clearResult() { $('cands').replaceChildren(); $('detail').replaceChildren(); $('read').textContent = ''; current = null; }
@@ -210,6 +279,61 @@ async function search(q) {
     el('button', { class: 'cand', 'aria-pressed': 'false', 'data-id': c.id, onclick: () => select(c) },
       cardImg(c), el('small', {}, c.name), el('small', {}, `${c.set?.name || ''} · ${c.localId}`), el('small', {}, eur(c._prices.normal.eur ?? c._prices.holo.eur)))));
   if (sure) select(res.candidates[0]);
+}
+
+async function searchYgo(q) {
+  const params = new URLSearchParams(Object.entries(q).filter(([, v]) => v != null && v !== ''));
+  const res = await api('/api/yugioh/search?' + params);
+  if (!res.candidates.length) { setStatus('Aucune carte trouvée. Corrige le nom à la main (en anglais).', 'err'); return; }
+  const sure = res.candidates.length === 1 || (res.candidates[0]._score >= 3 && (res.candidates[1]?._score ?? 0) < 3);
+  setStatus(sure ? 'Carte identifiée.' : `${res.candidates.length} cartes possibles : choisis la bonne.`, sure ? 'ok' : '');
+  $('cands').replaceChildren(...res.candidates.map((c) =>
+    el('button', { class: 'cand', 'aria-pressed': 'false', 'data-id': c.id, onclick: () => selectYgo(c, q.setCode) },
+      ygoImg(c), el('small', {}, c.name), el('small', {}, c.type || ''), el('small', {}, c._prices.eur != null ? eur(c._prices.eur) : usd(c._prices.usd)))));
+  if (sure) selectYgo(res.candidates[0], q.setCode);
+}
+
+function selectYgo(card, setCode) {
+  for (const b of $('cands').children) b.setAttribute('aria-pressed', String(b.dataset.id === String(card.id)));
+  current = { card, game: 'yugioh', setCode };
+  renderYgoDetail();
+}
+
+function renderYgoDetail() {
+  const { card, setCode } = current, sets = card.card_sets || [];
+  // Pré-sélection : l'édition dont le code correspond à celui lu (code exact, sinon même préfixe).
+  const want = String(setCode || '').trim().replace(/\s*\(.*$/, '').toLowerCase(), pre = want.split('-')[0];
+  let guess = want ? sets.findIndex((s) => s.set_code.toLowerCase() === want) : -1;
+  if (want && guess < 0) guess = sets.findIndex((s) => s.set_code.toLowerCase().split('-')[0] === pre);
+  const selEd = sets.length
+    ? el('select', { 'aria-label': 'Édition', style: 'flex:1 1 100%' }, el('option', { value: '' }, 'Édition non précisée'),
+        sets.map((s, i) => el('option', { value: String(i), selected: i === guess }, edLabel(s))))
+    : el('span', { style: 'color:var(--mute)' }, 'Édition inconnue');
+  const selCond = el('select', { 'aria-label': 'État' }, CONDITIONS.map((k) => el('option', { value: k, selected: k === 'NM' }, k)));
+  const qty = el('input', { type: 'number', min: 1, value: 1, 'aria-label': 'Quantité', style: 'flex:0 1 70px' });
+  const p = card._prices || {};
+  const price = el('div', { class: 'price' }, p.eur != null ? eur(p.eur) : (p.usd != null ? usd(p.usd) : 'Prix inconnu'));
+  const cp = card.card_prices?.[0] || {};
+  const sub = el('div', { style: 'color:var(--mute)' }, `Cardmarket ${eur(p.eur)} · TCGplayer ${usd(p.usd)}` + (Number(cp.ebay_price) > 0 ? ` · eBay ${usd(Number(cp.ebay_price))}` : ''));
+  const rows = [
+    ['Type', card.type], ['Race', card.race], ['Attribut', card.attribute], ['Niveau', card.level],
+    ['ATK', card.atk], ['DEF', card.def], ['Archétype', card.archetype],
+  ].filter(([, val]) => val != null && val !== '');
+  const add = el('button', { class: 'primary', onclick: async () => {
+    add.disabled = true;
+    const ed = sets.length && selEd.value !== '' ? sets[Number(selEd.value)] : null;
+    try {
+      await api('/api/yugioh/library', { method: 'POST', body: { card, setCode: ed?.set_code, setRarity: ed?.set_rarity, condition: selCond.value, qty: qty.value, photo: lastPhoto } });
+      setStatus(`${card.name} ajoutée à la librairie Yu-Gi-Oh!.`, 'ok'); await loadYgoLibrary(); clearResult(); lastPhoto = null;
+    } catch (e) { setStatus(e.message, 'err'); add.disabled = false; }
+  } }, 'Ajouter à la librairie');
+  $('detail').replaceChildren(el('div', { class: 'detail' },
+    el('div', {}, lastPhoto ? el('img', { src: lastPhoto, alt: card.name || '' }) : ygoImg(card, true)),
+    el('div', {},
+      el('h3', {}, card.name), price, sub,
+      el('div', { class: 'row' }, selEd, selCond, qty, add),
+      el('dl', {}, rows.flatMap(([k, val]) => [el('dt', {}, k), el('dd', {}, String(val))])),
+      card.desc ? el('div', { class: 'atk', style: 'white-space:pre-line' }, el('em', {}, card.desc)) : null)));
 }
 
 async function select(cand) {
@@ -249,7 +373,7 @@ function renderDetail() {
     } catch (e) { setStatus(e.message, 'err'); add.disabled = false; }
   } }, 'Ajouter à la librairie');
   $('detail').replaceChildren(el('div', { class: 'detail' },
-    el('div', {}, cardImg(card, 'high')),
+    el('div', {}, lastPhoto ? el('img', { src: lastPhoto, alt: card.name || '' }) : cardImg(card, 'high')),
     el('div', {},
       el('h3', {}, card.name), price, sub,
       el('div', { class: 'row' }, selVar, selCond, qty, add),
@@ -263,13 +387,19 @@ function renderDetail() {
 // ---------- Librairie ----------
 const unit = (e) => e.prices?.[e.variant]?.eur ?? null;
 async function loadLibrary() { library = await api('/api/library'); renderLibrary(); }
+async function loadYgoLibrary() { ygoLibrary = await api('/api/yugioh/library'); renderLibrary(); }
+const libHead = (cols) => el('tr', {}, cols.map((c) => el('th', { class: /^(Qté|Prix|Total)$/.test(c) ? 'n' : null }, c)));
 function renderLibrary() {
+  $('csvLink').setAttribute('href', game === 'yugioh' ? '/api/yugioh/library.csv' : '/api/library.csv');
+  if (game === 'yugioh') return renderYgoLibrary();
+  $('libHead').replaceChildren(libHead(['', 'Carte', 'Extension', 'Rareté', 'Variante', 'État', 'Qté', 'Prix', 'Total', '']));
   const f = $('libFilter').value.trim().toLowerCase();
   const rows = library.filter((e) => !f || [e.card.name, e.card.set?.name, e.card.rarity, e.card.localId].join(' ').toLowerCase().includes(f));
   const total = library.reduce((s, e) => s + (unit(e) ?? 0) * e.qty, 0), count = library.reduce((s, e) => s + e.qty, 0);
   $('totEur').textContent = eur(total);
   $('totCards').textContent = `${count} carte${count > 1 ? 's' : ''}` + (library.some((e) => unit(e) == null) ? ' · certaines sans prix en euros' : '');
   $('libCount').textContent = count ? `(${count})` : '';
+  $('libValue').textContent = count ? eur(total) : '';
   $('libEmpty').classList.toggle('hidden', library.length > 0);
   $('libBody').replaceChildren(...rows.map((e) => {
     const patch = async (body) => { try { await api('/api/library/' + e.entryId, { method: 'PATCH', body }); await loadLibrary(); } catch (err) { alert(err.message); } };
@@ -289,10 +419,48 @@ function renderLibrary() {
       } }, 'Supprimer')));
   }));
 }
+function renderYgoLibrary() {
+  const lib = ygoLibrary, f = $('libFilter').value.trim().toLowerCase();
+  const rows = lib.filter((e) => !f || [e.card.name, e.card.type, e.card.race, e.setCode, e.setRarity].join(' ').toLowerCase().includes(f));
+  const u = (e) => e.prices?.eur ?? null;
+  const total = lib.reduce((s, e) => s + (u(e) ?? 0) * e.qty, 0), count = lib.reduce((s, e) => s + e.qty, 0);
+  $('totEur').textContent = eur(total);
+  $('totCards').textContent = `${count} carte${count > 1 ? 's' : ''}` + (lib.some((e) => u(e) == null) ? ' · certaines sans prix en euros' : '');
+  $('libCount').textContent = count ? `(${count})` : '';
+  $('libValue').textContent = count ? eur(total) : '';
+  $('libEmpty').classList.toggle('hidden', lib.length > 0);
+  $('libHead').replaceChildren(libHead(['', 'Carte', 'Type', 'ATK / DEF', 'Édition', 'État', 'Qté', 'Prix', 'Total', '']));
+  $('libBody').replaceChildren(...rows.map((e) => {
+    const patch = async (body) => { try { await api('/api/yugioh/library/' + e.entryId, { method: 'PATCH', body }); await loadYgoLibrary(); } catch (err) { alert(err.message); } };
+    const sets = e.card.card_sets || [], p = e.prices || {};
+    const cur = sets.findIndex((s) => s.set_code === e.setCode && s.set_rarity === e.setRarity);
+    const ed = sets.length
+      ? el('select', { 'aria-label': 'Édition', style: 'max-width:260px', onchange: (ev) => { const s = sets[Number(ev.target.value)]; patch({ setCode: s ? s.set_code : null, setRarity: s ? s.set_rarity : null }); } },
+          el('option', { value: '' }, 'Édition non précisée'), sets.map((s, i) => el('option', { value: String(i), selected: i === cur }, edLabel(s))))
+      : el('span', { style: 'color:var(--mute)' }, 'Édition inconnue');
+    return el('tr', {},
+      el('td', {}, e.photo ? el('img', { src: '/images/' + e.photo, alt: '' }) : ygoImg(e.card)),
+      el('td', {}, el('div', {}, e.card.name), el('small', { style: 'color:var(--mute)' }, [e.card.race, e.card.attribute].filter(Boolean).join(' / '))),
+      el('td', {}, e.card.type || ''),
+      el('td', {}, e.card.atk != null ? `${e.card.atk} / ${e.card.def ?? '—'}` : ''),
+      el('td', {}, ed, e.editionPrice != null ? el('small', { style: 'display:block; color:var(--mute)' }, 'Édition : ' + usd(e.editionPrice)) : null),
+      el('td', {}, el('select', { 'aria-label': 'État', onchange: (ev) => patch({ condition: ev.target.value }) }, CONDITIONS.map((k) => el('option', { value: k, selected: k === e.condition }, k)))),
+      el('td', { class: 'n' }, el('input', { type: 'number', min: 1, value: e.qty, style: 'width:64px', 'aria-label': 'Quantité', onchange: (ev) => patch({ qty: ev.target.value }) })),
+      el('td', { class: 'n' }, p.eur != null ? eur(p.eur) : usd(p.usd)),
+      el('td', { class: 'n' }, p.eur != null ? eur(p.eur * e.qty) : '—'),
+      el('td', {}, el('button', { class: 'link', title: 'Supprimer', onclick: async () => {
+        if (!confirm(`Supprimer ${e.card.name} de la librairie ?`)) return;
+        await api('/api/yugioh/library/' + e.entryId, { method: 'DELETE' }); await loadYgoLibrary();
+      } }, 'Supprimer')));
+  }));
+}
 $('libFilter').addEventListener('input', renderLibrary);
 $('btnRefresh').addEventListener('click', async (e) => {
   e.target.disabled = true; e.target.textContent = 'Actualisation…';
-  try { await api('/api/library/refresh', { method: 'POST', body: {} }); await loadLibrary(); } catch (err) { alert(err.message); }
+  try {
+    if (game === 'yugioh') { await api('/api/yugioh/library/refresh', { method: 'POST', body: {} }); await loadYgoLibrary(); }
+    else { await api('/api/library/refresh', { method: 'POST', body: {} }); await loadLibrary(); }
+  } catch (err) { alert(err.message); }
   e.target.disabled = false; e.target.textContent = 'Actualiser les prix';
 });
 
@@ -304,10 +472,30 @@ function show(tab) {
 $('tabScan').addEventListener('click', () => show('scan'));
 $('tabLib').addEventListener('click', () => show('lib'));
 
+// ---------- Sélecteur de jeu ----------
+function setGame(g) {
+  if (g === game) return;
+  game = g; clearResult(); lastPhoto = null; AUTO.armed = false;
+  $('gamePokemon').setAttribute('aria-selected', String(g === 'pokemon')); $('gameYgo').setAttribute('aria-selected', String(g === 'yugioh'));
+  const y = g === 'yugioh';
+  $('mName').placeholder = y ? 'Nom anglais (ex. Dark Magician)' : 'Nom (ex. Dracaufeu)';
+  $('mNum').placeholder = y ? 'Code (ex. LOB-001)' : 'N° (ex. 136)';
+  $('mNum').setAttribute('aria-label', y ? 'Code de set' : 'Numéro');
+  $('mLang').classList.toggle('hidden', y);
+  $('libFilter').value = '';
+  setStatus('Place la carte dans le cadre, bien à plat, sans reflet.');
+  renderLibrary();
+}
+$('gamePokemon').addEventListener('click', () => setGame('pokemon'));
+$('gameYgo').addEventListener('click', () => setGame('yugioh'));
+
 (async () => {
   startCam();
-  try { const s = await api('/api/status'); $('keyWarn').classList.toggle('hidden', s.hasKey); $('btnScan').disabled = !s.hasKey; } catch {}
+  try { const s = await api('/api/status'); $('keyWarn').classList.toggle('hidden', s.hasKey); $('btnScan').disabled = !s.hasKey;
+    if (s.hasKey) { $('autoScan').disabled = false; $('autoScan').checked = true; startAutoScan(); } } catch {}
+  $('autoScan').addEventListener('change', (e) => (e.target.checked ? startAutoScan() : stopAutoScan()));
   loadLibrary().catch(() => {});
+  loadYgoLibrary().catch(() => {});
 })();
 </script>
 </body>
