@@ -6,13 +6,13 @@
 <title>PokéScan</title>
 <style>
   :root {
-    --bg:#0e0c16; --panel:#1a1726; --panel2:#221e33; --line:#322b48; --line2:#453b63;
-    --text:#f1edf8; --mute:#9992ad;
-    --accent:#f6c453; --accent2:#ff8f5e; --accent-dim:#d9a53f;
+    --bg:#0c0a16; --panel:#171329; --panel2:#1e1935; --line:#2f2850; --line2:#423a6b;
+    --text:#f1edfb; --mute:#9a93b8;
+    --accent:#8b7cf6; --accent2:#c77dff; --accent-dim:#7465e0;
     --grad: linear-gradient(120deg, var(--accent), var(--accent2));
-    --ok:#5fcf8a; --bad:#ef6b6b;
-    --shadow: 0 14px 34px -16px rgba(5,4,12,.75);
-    --glow: 0 0 0 1px rgba(246,196,83,.3), 0 10px 26px -10px rgba(246,196,83,.45);
+    --ok:#3ddc84; --bad:#ef6b6b;
+    --shadow: 0 14px 34px -16px rgba(3,2,10,.8);
+    --glow: 0 0 0 1px rgba(139,124,246,.35), 0 10px 26px -10px rgba(139,124,246,.55);
   }
   * { box-sizing: border-box; }
   html { color-scheme: dark; }
@@ -20,27 +20,30 @@
   body {
     margin:0; font:15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     background:
-      radial-gradient(1100px 560px at 8% -14%, rgba(246,196,83,.10), transparent 60%),
-      radial-gradient(900px 520px at 100% 0%, rgba(255,143,94,.07), transparent 55%),
+      radial-gradient(1100px 560px at 8% -14%, rgba(139,124,246,.16), transparent 60%),
+      radial-gradient(900px 520px at 100% 0%, rgba(199,125,255,.10), transparent 55%),
       var(--bg);
     background-attachment:fixed;
     color:var(--text); -webkit-font-smoothing:antialiased;
   }
-  header { display:flex; flex-wrap:wrap; align-items:center; gap:14px; padding:14px 22px; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:10; background:rgba(14,12,22,.82); backdrop-filter:blur(10px); }
-  header h1 { font-size:20px; margin:0; letter-spacing:-.3px; font-weight:800; }
+  header { display:flex; flex-wrap:wrap; align-items:center; gap:14px; padding:14px 22px; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:10; background:rgba(12,10,22,.82); backdrop-filter:blur(10px); }
+  header h1 { display:flex; align-items:center; gap:8px; font-size:20px; margin:0; letter-spacing:-.3px; font-weight:800; }
+  header h1 .logo { width:26px; height:26px; border-radius:8px; background:var(--grad); display:flex; align-items:center; justify-content:center; color:#1b1030; flex:0 0 auto; }
   header h1 span { background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .icon { display:inline-flex; vertical-align:-3px; margin-right:6px; }
   .switch { display:flex; gap:2px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:3px; }
-  .switch button { background:transparent; border:none; border-radius:7px; padding:7px 14px; font-weight:600; font-size:13.5px; color:var(--mute); cursor:pointer; transition:background-color .15s ease, color .15s ease; }
-  .switch button[aria-selected="true"] { background:var(--grad); color:#1a1200; box-shadow:var(--glow); }
+  .switch button { display:flex; align-items:center; background:transparent; border:none; border-radius:7px; padding:7px 14px; font-weight:600; font-size:13.5px; color:var(--mute); cursor:pointer; transition:background-color .15s ease, color .15s ease; }
+  .switch button[aria-selected="true"] { background:var(--grad); color:#1b1030; box-shadow:var(--glow); }
   .switch button:not([aria-selected="true"]):hover { color:var(--text); background:var(--line); }
   nav { display:flex; gap:6px; margin-left:auto; }
+  nav button { display:flex; align-items:center; }
   button, select, input { font:inherit; color:inherit; }
   button { background:var(--panel2); border:1px solid var(--line); border-radius:9px; padding:9px 15px; cursor:pointer; transition:border-color .15s ease, background-color .15s ease, transform .1s ease, box-shadow .15s ease; }
   button:hover { border-color:var(--line2); background:var(--panel); }
   button:active { transform:scale(.97); }
-  button.primary { background:var(--grad); color:#1a1200; border-color:transparent; font-weight:700; }
-  button.primary:hover { box-shadow:var(--glow); filter:brightness(1.05); }
-  button.tab[aria-selected="true"] { border-color:var(--accent); color:var(--accent); background:rgba(246,196,83,.08); }
+  button.primary { background:var(--grad); color:#1b1030; border-color:transparent; font-weight:700; }
+  button.primary:hover { box-shadow:var(--glow); filter:brightness(1.07); }
+  button.tab[aria-selected="true"] { border-color:var(--accent); color:var(--accent); background:rgba(139,124,246,.1); }
   button:disabled { opacity:.5; cursor:default; transform:none; box-shadow:none; }
   button.link { background:none; border:none; padding:2px 6px; color:var(--mute); }
   button.link:hover { color:var(--bad); }
@@ -49,14 +52,36 @@
   input:hover, select:hover, input:focus-visible, select:focus-visible { border-color:var(--line2); }
   main { padding:24px; max-width:1300px; margin:0 auto; }
   .hidden { display:none !important; }
+  .hero { position:relative; overflow:hidden; border-radius:18px; padding:34px 26px; margin-bottom:22px; background:linear-gradient(160deg, #1b1533, #110c20 65%); border:1px solid var(--line); text-align:center; }
+  .hero-blob { position:absolute; width:340px; height:340px; border-radius:50%; filter:blur(70px); opacity:.4; pointer-events:none; }
+  .hero-blob-a { background:var(--accent); top:-150px; left:-110px; }
+  .hero-blob-b { background:var(--accent2); bottom:-170px; right:-110px; }
+  .hero-title { position:relative; margin:0 0 10px; font-size:clamp(21px,3.4vw,30px); font-weight:800; letter-spacing:-.4px; text-transform:none; color:var(--text); }
+  .hero-title .hl { padding:0 2px; }
+  .hero-title .hl-poke { color:#ffd84d; text-shadow:0 0 18px rgba(255,216,77,.45); }
+  .hero-title .hl-ygo { color:#ff5c5c; text-shadow:0 0 18px rgba(255,92,92,.45); }
+  .hero-sub { position:relative; margin:0; color:var(--mute); font-size:15px; }
   .scan { display:grid; grid-template-columns:minmax(320px, 1fr) minmax(320px, 1fr); gap:20px; align-items:start; }
-  @media (max-width: 860px) { .scan { grid-template-columns:1fr; } header { padding:12px 16px; } }
+  @media (max-width: 860px) { .scan { grid-template-columns:1fr; } header { padding:12px 16px; } .hero { padding:24px 18px; } }
   .panel { position:relative; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:19px; box-shadow:var(--shadow); overflow:hidden; }
   .panel::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:var(--grad); opacity:.85; }
   .cam { position:relative; background:#07060c; border-radius:12px; overflow:hidden; aspect-ratio:4/3; }
   .cam video { width:100%; height:100%; object-fit:cover; display:block; }
-  .cam .guide { position:absolute; top:50%; left:50%; height:86%; aspect-ratio:63/88; transform:translate(-50%,-50%); border:2px solid rgba(246,196,83,.75); border-radius:16px; pointer-events:none; box-shadow:0 0 0 4000px rgba(5,4,10,.35), 0 0 26px rgba(246,196,83,.25); animation:guide-pulse 2.6s ease-in-out infinite; }
-  @keyframes guide-pulse { 0%,100% { border-color:rgba(246,196,83,.55); } 50% { border-color:rgba(246,196,83,.95); } }
+  .cam .guide {
+    position:absolute; top:50%; left:50%; height:86%; aspect-ratio:63/88; transform:translate(-50%,-50%);
+    border-radius:4px; pointer-events:none; box-shadow:0 0 0 4000px rgba(5,4,10,.35);
+    background:
+      linear-gradient(to right, #fff 3px, transparent 3px) top left / 26px 3px no-repeat,
+      linear-gradient(to bottom, #fff 3px, transparent 3px) top left / 3px 26px no-repeat,
+      linear-gradient(to left, #fff 3px, transparent 3px) top right / 26px 3px no-repeat,
+      linear-gradient(to bottom, #fff 3px, transparent 3px) top right / 3px 26px no-repeat,
+      linear-gradient(to right, #fff 3px, transparent 3px) bottom left / 26px 3px no-repeat,
+      linear-gradient(to top, #fff 3px, transparent 3px) bottom left / 3px 26px no-repeat,
+      linear-gradient(to left, #fff 3px, transparent 3px) bottom right / 26px 3px no-repeat,
+      linear-gradient(to top, #fff 3px, transparent 3px) bottom right / 3px 26px no-repeat;
+    animation:guide-pulse 2.6s ease-in-out infinite;
+  }
+  @keyframes guide-pulse { 0%,100% { opacity:.6; } 50% { opacity:1; } }
   .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:12px; }
   .row > input, .row > select { flex:1; }
   .status { margin-top:12px; color:var(--mute); min-height:1.4em; }
@@ -76,35 +101,50 @@
   dt { color:var(--mute); } dd { margin:0; }
   .atk { border-top:1px solid var(--line); padding:8px 0; margin-top:4px; }
   .atk b { margin-right:8px; } .atk em { color:var(--mute); font-style:normal; }
-  table { width:100%; border-collapse:collapse; }
-  th, td { padding:10px 10px; text-align:left; border-bottom:1px solid var(--line); vertical-align:middle; }
-  th { color:var(--mute); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.4px; }
-  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
-  tbody tr { transition:background-color .12s ease; }
-  tbody tr:hover { background:rgba(246,196,83,.04); }
-  td img { height:56px; border-radius:5px; display:block; }
-  td .ph { height:56px; width:40px; font-size:8px; line-height:1.1; padding:2px; border-radius:5px; }
-  .price { font-size:27px; font-weight:800; color:var(--accent); letter-spacing:-.3px; font-variant-numeric:tabular-nums; }
+  .price { font-size:27px; font-weight:800; color:var(--ok); letter-spacing:-.3px; font-variant-numeric:tabular-nums; }
   .totals { display:flex; gap:24px; flex-wrap:wrap; align-items:baseline; margin-bottom:16px; }
-  .totals b { font-size:25px; font-weight:800; color:var(--accent); font-variant-numeric:tabular-nums; }
-  .tablewrap { overflow-x:auto; }
+  .totals b { font-size:25px; font-weight:800; color:var(--ok); font-variant-numeric:tabular-nums; }
+  .lib-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:16px; margin-top:4px; }
+  .lib-card { display:flex; flex-direction:column; gap:8px; background:var(--panel2); border:1px solid var(--line); border-radius:14px; padding:10px; transition:border-color .15s ease, transform .15s ease, box-shadow .15s ease; }
+  .lib-card:hover { border-color:var(--line2); transform:translateY(-2px); box-shadow:var(--shadow); }
+  .lib-card-img { position:relative; aspect-ratio:63/88; border-radius:10px; overflow:hidden; background:#0b0912; }
+  .lib-card-img img, .lib-card-img .ph { width:100%; height:100%; object-fit:contain; border-radius:10px; }
+  .lib-card-del { position:absolute; top:6px; right:6px; width:24px; height:24px; padding:0; border-radius:50%; background:rgba(10,8,18,.8); border:1px solid var(--line2); color:var(--text); font-size:15px; line-height:1; display:flex; align-items:center; justify-content:center; opacity:0; transition:opacity .15s ease, background-color .15s ease, border-color .15s ease; }
+  .lib-card:hover .lib-card-del, .lib-card-del:focus-visible { opacity:1; }
+  .lib-card-del:hover { background:var(--bad); border-color:var(--bad); }
+  .lib-card-name { font-weight:700; font-size:14px; line-height:1.25; }
+  .lib-card-sub { display:block; color:var(--mute); font-size:11.5px; line-height:1.3; }
+  .lib-card-price { font-weight:800; color:var(--ok); font-variant-numeric:tabular-nums; font-size:15px; }
+  .lib-card-controls { display:flex; flex-direction:column; gap:6px; margin-top:auto; }
+  .lib-card-controls .r2 { display:flex; gap:6px; }
+  .lib-card-controls select, .lib-card-controls input { font-size:12px; padding:5px 6px; border-radius:7px; }
+  .lib-card-controls select { width:100%; }
+  .lib-card-controls .r2 select { flex:1; min-width:0; }
+  .lib-card-controls .r2 input { width:52px; flex:0 0 auto; }
   .warn { background:#2e2409; border:1px solid #5c4714; color:#eccb84; padding:11px 15px; border-radius:10px; margin-bottom:16px; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Poké<span>Scan</span></h1>
+  <h1><span class="logo"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="12" cy="12" r="3.2"/></svg></span>Poké<span>Scan</span></h1>
   <div role="tablist" aria-label="Jeu" class="switch">
-    <button id="gamePokemon" aria-selected="true">Pokémon</button>
-    <button id="gameYgo" aria-selected="false">Yu-Gi-Oh!</button>
+    <button id="gamePokemon" aria-selected="true"><span class="icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="12" cy="12" r="3.2"/></svg></span>Pokémon</button>
+    <button id="gameYgo" aria-selected="false"><span class="icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="12" cy="12" r="3.2"/></svg></span>Yu-Gi-Oh!</button>
   </div>
   <nav>
-    <button class="tab" id="tabScan" aria-selected="true">Scanner</button>
-    <button class="tab" id="tabLib" aria-selected="false">Librairie <span id="libCount"></span> <span id="libValue" style="color:var(--mute)"></span></button>
+    <button class="tab" id="tabScan" aria-selected="true"><span class="icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3"/><path d="M20 8V5a1 1 0 0 0-1-1h-3"/><path d="M4 16v3a1 1 0 0 0 1 1h3"/><path d="M20 16v3a1 1 0 0 1-1 1h-3"/></svg></span>Scanner</button>
+    <button class="tab" id="tabLib" aria-selected="false"><span class="icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 15 9 5 9-5"/><path d="m3 11.5 9 5 9-5"/></svg></span>Librairie <span id="libCount"></span> <span id="libValue" style="color:var(--mute)"></span></button>
   </nav>
 </header>
 <main>
   <div id="keyWarn" class="warn hidden">Pas de clé API détectée : le scan automatique est désactivé. La recherche manuelle fonctionne. Voir le README pour ajouter la clé.</div>
+
+  <div class="hero">
+    <div class="hero-blob hero-blob-a"></div>
+    <div class="hero-blob hero-blob-b"></div>
+    <h2 class="hero-title">Scanne tes cartes <span class="hl hl-poke">Pokémon</span> et <span class="hl hl-ygo">Yu-Gi-Oh!</span></h2>
+    <p class="hero-sub">Identifie la carte, estime sa valeur et ajoute-la à ta collection.</p>
+  </div>
 
   <section id="viewScan" class="scan">
     <div class="panel">
@@ -142,10 +182,7 @@
           <a id="csvLink" href="/api/library.csv"><button type="button">Export CSV</button></a>
         </div>
       </div>
-      <div class="tablewrap"><table>
-        <thead id="libHead"></thead>
-        <tbody id="libBody"></tbody>
-      </table></div>
+      <div id="libBody" class="lib-grid"></div>
       <div id="libEmpty" class="status">Rien pour l'instant. Scanne une première carte.</div>
     </div>
   </section>
@@ -398,11 +435,9 @@ function renderDetail() {
 const unit = (e) => e.prices?.[e.variant]?.eur ?? null;
 async function loadLibrary() { library = await api('/api/library'); renderLibrary(); }
 async function loadYgoLibrary() { ygoLibrary = await api('/api/yugioh/library'); renderLibrary(); }
-const libHead = (cols) => el('tr', {}, cols.map((c) => el('th', { class: /^(Qté|Prix|Total)$/.test(c) ? 'n' : null }, c)));
 function renderLibrary() {
   $('csvLink').setAttribute('href', game === 'yugioh' ? '/api/yugioh/library.csv' : '/api/library.csv');
   if (game === 'yugioh') return renderYgoLibrary();
-  $('libHead').replaceChildren(libHead(['', 'Carte', 'Extension', 'Rareté', 'Variante', 'État', 'Qté', 'Prix', 'Total', '']));
   const f = $('libFilter').value.trim().toLowerCase();
   const rows = library.filter((e) => !f || [e.card.name, e.card.set?.name, e.card.rarity, e.card.localId].join(' ').toLowerCase().includes(f));
   const total = library.reduce((s, e) => s + (unit(e) ?? 0) * e.qty, 0), count = library.reduce((s, e) => s + e.qty, 0);
@@ -414,19 +449,21 @@ function renderLibrary() {
   $('libBody').replaceChildren(...rows.map((e) => {
     const patch = async (body) => { try { await api('/api/library/' + e.entryId, { method: 'PATCH', body }); await loadLibrary(); } catch (err) { alert(err.message); } };
     const p = e.prices?.[e.variant] || {};
-    return el('tr', {},
-      el('td', {}, e.photo ? el('img', { src: '/images/' + e.photo, alt: '' }) : cardImg(e.card)),
-      el('td', {}, el('div', {}, e.card.name), el('small', { style: 'color:var(--mute)' }, 'n° ' + e.card.localId)),
-      el('td', {}, e.card.set?.name || ''), el('td', {}, e.card.rarity || ''),
-      el('td', {}, el('select', { 'aria-label': 'Variante', onchange: (ev) => patch({ variant: ev.target.value }) }, Object.keys(VARIANTS).map((k) => el('option', { value: k, selected: k === e.variant }, VARIANTS[k])))),
-      el('td', {}, el('select', { 'aria-label': 'État', onchange: (ev) => patch({ condition: ev.target.value }) }, CONDITIONS.map((k) => el('option', { value: k, selected: k === e.condition }, k)))),
-      el('td', { class: 'n' }, el('input', { type: 'number', min: 1, value: e.qty, style: 'width:64px', 'aria-label': 'Quantité', onchange: (ev) => patch({ qty: ev.target.value }) })),
-      el('td', { class: 'n' }, p.eur != null ? eur(p.eur) : usd(p.usd)),
-      el('td', { class: 'n' }, p.eur != null ? eur(p.eur * e.qty) : '—'),
-      el('td', {}, el('button', { class: 'link', title: 'Supprimer', onclick: async () => {
-        if (!confirm(`Supprimer ${e.card.name} de la librairie ?`)) return;
-        await api('/api/library/' + e.entryId, { method: 'DELETE' }); await loadLibrary();
-      } }, 'Supprimer')));
+    return el('div', { class: 'lib-card' },
+      el('div', { class: 'lib-card-img' },
+        e.photo ? el('img', { src: '/images/' + e.photo, alt: '' }) : cardImg(e.card),
+        el('button', { class: 'lib-card-del', title: 'Supprimer', onclick: async () => {
+          if (!confirm(`Supprimer ${e.card.name} de la librairie ?`)) return;
+          await api('/api/library/' + e.entryId, { method: 'DELETE' }); await loadLibrary();
+        } }, '×')),
+      el('div', { class: 'lib-card-name' }, e.card.name),
+      el('small', { class: 'lib-card-sub' }, [e.card.set?.name, 'n° ' + e.card.localId, e.card.rarity].filter(Boolean).join(' · ')),
+      el('div', { class: 'lib-card-price' }, p.eur != null ? '≈ ' + eur(p.eur * e.qty) : (p.usd != null ? '≈ ' + usd(p.usd * e.qty) : '—')),
+      el('div', { class: 'lib-card-controls' },
+        el('select', { 'aria-label': 'Variante', onchange: (ev) => patch({ variant: ev.target.value }) }, Object.keys(VARIANTS).map((k) => el('option', { value: k, selected: k === e.variant }, VARIANTS[k]))),
+        el('div', { class: 'r2' },
+          el('select', { 'aria-label': 'État', onchange: (ev) => patch({ condition: ev.target.value }) }, CONDITIONS.map((k) => el('option', { value: k, selected: k === e.condition }, k))),
+          el('input', { type: 'number', min: 1, value: e.qty, 'aria-label': 'Quantité', onchange: (ev) => patch({ qty: ev.target.value }) }))));
   }));
 }
 function renderYgoLibrary() {
@@ -439,29 +476,29 @@ function renderYgoLibrary() {
   $('libCount').textContent = count ? `(${count})` : '';
   $('libValue').textContent = count ? eur(total) : '';
   $('libEmpty').classList.toggle('hidden', lib.length > 0);
-  $('libHead').replaceChildren(libHead(['', 'Carte', 'Type', 'ATK / DEF', 'Édition', 'État', 'Qté', 'Prix', 'Total', '']));
   $('libBody').replaceChildren(...rows.map((e) => {
     const patch = async (body) => { try { await api('/api/yugioh/library/' + e.entryId, { method: 'PATCH', body }); await loadYgoLibrary(); } catch (err) { alert(err.message); } };
     const sets = e.card.card_sets || [], p = e.prices || {};
     const cur = sets.findIndex((s) => s.set_code === e.setCode && s.set_rarity === e.setRarity);
     const ed = sets.length
-      ? el('select', { 'aria-label': 'Édition', style: 'max-width:260px', onchange: (ev) => { const s = sets[Number(ev.target.value)]; patch({ setCode: s ? s.set_code : null, setRarity: s ? s.set_rarity : null }); } },
+      ? el('select', { 'aria-label': 'Édition', onchange: (ev) => { const s = sets[Number(ev.target.value)]; patch({ setCode: s ? s.set_code : null, setRarity: s ? s.set_rarity : null }); } },
           el('option', { value: '' }, 'Édition non précisée'), sets.map((s, i) => el('option', { value: String(i), selected: i === cur }, edLabel(s))))
       : el('span', { style: 'color:var(--mute)' }, 'Édition inconnue');
-    return el('tr', {},
-      el('td', {}, e.photo ? el('img', { src: '/images/' + e.photo, alt: '' }) : ygoImg(e.card)),
-      el('td', {}, el('div', {}, e.card.name), el('small', { style: 'color:var(--mute)' }, [e.card.race, e.card.attribute].filter(Boolean).join(' / '))),
-      el('td', {}, e.card.type || ''),
-      el('td', {}, e.card.atk != null ? `${e.card.atk} / ${e.card.def ?? '—'}` : ''),
-      el('td', {}, ed, e.editionPrice != null ? el('small', { style: 'display:block; color:var(--mute)' }, 'Édition : ' + usd(e.editionPrice)) : null),
-      el('td', {}, el('select', { 'aria-label': 'État', onchange: (ev) => patch({ condition: ev.target.value }) }, CONDITIONS.map((k) => el('option', { value: k, selected: k === e.condition }, k)))),
-      el('td', { class: 'n' }, el('input', { type: 'number', min: 1, value: e.qty, style: 'width:64px', 'aria-label': 'Quantité', onchange: (ev) => patch({ qty: ev.target.value }) })),
-      el('td', { class: 'n' }, p.eur != null ? eur(p.eur) : usd(p.usd)),
-      el('td', { class: 'n' }, p.eur != null ? eur(p.eur * e.qty) : '—'),
-      el('td', {}, el('button', { class: 'link', title: 'Supprimer', onclick: async () => {
-        if (!confirm(`Supprimer ${e.card.name} de la librairie ?`)) return;
-        await api('/api/yugioh/library/' + e.entryId, { method: 'DELETE' }); await loadYgoLibrary();
-      } }, 'Supprimer')));
+    return el('div', { class: 'lib-card' },
+      el('div', { class: 'lib-card-img' },
+        e.photo ? el('img', { src: '/images/' + e.photo, alt: '' }) : ygoImg(e.card),
+        el('button', { class: 'lib-card-del', title: 'Supprimer', onclick: async () => {
+          if (!confirm(`Supprimer ${e.card.name} de la librairie ?`)) return;
+          await api('/api/yugioh/library/' + e.entryId, { method: 'DELETE' }); await loadYgoLibrary();
+        } }, '×')),
+      el('div', { class: 'lib-card-name' }, e.card.name),
+      el('small', { class: 'lib-card-sub' }, [e.card.type, [e.card.race, e.card.attribute].filter(Boolean).join(' / ')].filter(Boolean).join(' · ')),
+      el('div', { class: 'lib-card-price' }, p.eur != null ? '≈ ' + eur(p.eur * e.qty) : (p.usd != null ? '≈ ' + usd(p.usd * e.qty) : '—')),
+      el('div', { class: 'lib-card-controls' },
+        ed, e.editionPrice != null ? el('small', { class: 'lib-card-sub' }, 'Édition : ' + usd(e.editionPrice)) : null,
+        el('div', { class: 'r2' },
+          el('select', { 'aria-label': 'État', onchange: (ev) => patch({ condition: ev.target.value }) }, CONDITIONS.map((k) => el('option', { value: k, selected: k === e.condition }, k))),
+          el('input', { type: 'number', min: 1, value: e.qty, 'aria-label': 'Quantité', onchange: (ev) => patch({ qty: ev.target.value }) }))));
   }));
 }
 $('libFilter').addEventListener('input', renderLibrary);
