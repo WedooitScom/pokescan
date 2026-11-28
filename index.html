@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PokéScan</title>
+<style>
+  :root { --bg:#12141a; --panel:#1b1e27; --line:#2c3040; --text:#e8eaf0; --mute:#9097a8; --accent:#f2c14e; --ok:#5fcf8a; --bad:#ef6b6b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; align-items:center; gap:16px; padding:12px 20px; border-bottom:1px solid var(--line); }
+  header h1 { font-size:18px; margin:0; letter-spacing:.3px; }
+  header h1 span { color:var(--accent); }
+  nav { display:flex; gap:6px; margin-left:auto; }
+  button, select, input { font:inherit; color:inherit; }
+  button { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:8px 14px; cursor:pointer; }
+  button:hover { border-color:var(--mute); }
+  button.primary { background:var(--accent); color:#1a1400; border-color:var(--accent); font-weight:600; }
+  button.tab[aria-selected="true"] { border-color:var(--accent); color:var(--accent); }
+  button:disabled { opacity:.5; cursor:default; }
+  button.link { background:none; border:none; padding:2px 6px; color:var(--mute); }
+  button.link:hover { color:var(--bad); }
+  input, select { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px 10px; min-width:0; }
+  main { padding:20px; max-width:1300px; margin:0 auto; }
+  .hidden { display:none !important; }
+  .scan { display:grid; grid-template-columns:minmax(320px, 1fr) minmax(320px, 1fr); gap:20px; align-items:start; }
+  @media (max-width: 860px) { .scan { grid-template-columns:1fr; } }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .cam { position:relative; background:#000; border-radius:10px; overflow:hidden; aspect-ratio:4/3; }
+  .cam video { width:100%; height:100%; object-fit:cover; display:block; }
+  .cam .guide { position:absolute; top:50%; left:50%; height:86%; aspect-ratio:63/88; transform:translate(-50%,-50%); border:2px dashed rgba(242,193,78,.8); border-radius:14px; pointer-events:none; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:12px; }
+  .row > input, .row > select { flex:1; }
+  .status { margin-top:12px; color:var(--mute); min-height:1.4em; }
+  .status.err { color:var(--bad); } .status.ok { color:var(--ok); }
+  h2 { font-size:15px; margin:0 0 10px; color:var(--mute); font-weight:600; text-transform:uppercase; letter-spacing:.6px; }
+  .cands { display:grid; grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); gap:10px; }
+  .cand { background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:6px; cursor:pointer; text-align:left; }
+  .cand[aria-pressed="true"] { border-color:var(--accent); }
+  .cand img, .ph { width:100%; aspect-ratio:63/88; object-fit:contain; border-radius:6px; background:#0b0c10; display:block; }
+  .ph { display:flex; align-items:center; justify-content:center; color:var(--mute); font-size:12px; }
+  .cand small { display:block; color:var(--mute); margin-top:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .detail { display:grid; grid-template-columns:150px 1fr; gap:14px; margin-top:14px; }
+  .detail img { width:100%; border-radius:8px; }
+  .detail h3 { margin:0 0 4px; font-size:18px; }
+  dl { display:grid; grid-template-columns:auto 1fr; gap:3px 12px; margin:8px 0; }
+  dt { color:var(--mute); } dd { margin:0; }
+  .atk { border-top:1px solid var(--line); padding:6px 0; }
+  .atk b { margin-right:8px; } .atk em { color:var(--mute); font-style:normal; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { padding:8px 10px; text-align:left; border-bottom:1px solid var(--line); vertical-align:middle; }
+  th { color:var(--mute); font-weight:600; font-size:13px; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  td img { height:56px; border-radius:4px; display:block; }
+  .price { font-size:20px; font-weight:700; color:var(--accent); }
+  .totals { display:flex; gap:24px; flex-wrap:wrap; align-items:baseline; margin-bottom:14px; }
+  .totals b { font-size:22px; color:var(--accent); }
+  .tablewrap { overflow-x:auto; }
+  .warn { background:#3a2c0d; border:1px solid #6b5216; padding:10px 14px; border-radius:8px; margin-bottom:16px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Poké<span>Scan</span></h1>
+  <nav>
+    <button class="tab" id="tabScan" aria-selected="true">Scanner</button>
+    <button class="tab" id="tabLib" aria-selected="false">Librairie <span id="libCount"></span></button>
+  </nav>
+</header>
+<main>
+  <div id="keyWarn" class="warn hidden">Pas de clé API détectée : le scan automatique est désactivé. La recherche manuelle fonctionne. Voir le README pour ajouter la clé.</div>
+
+  <section id="viewScan" class="scan">
+    <div class="panel">
+      <div class="cam"><video id="video" autoplay playsinline muted></video><div class="guide"></div></div>
+      <div class="row">
+        <select id="camSel" aria-label="Caméra"></select>
+        <button class="primary" id="btnScan">Scanner (espace)</button>
+      </div>
+      <div class="status" id="status">Place la carte dans le cadre, bien à plat, sans reflet.</div>
+      <h2 style="margin-top:18px">Recherche manuelle</h2>
+      <form class="row" id="manual" style="margin-top:0">
+        <input id="mName" placeholder="Nom (ex. Dracaufeu)" aria-label="Nom">
+        <input id="mNum" placeholder="N° (ex. 136)" aria-label="Numéro" style="flex:0 1 110px">
+        <select id="mLang" aria-label="Langue" style="flex:0 0 auto"><option value="fr">FR</option><option value="en">EN</option><option value="de">DE</option><option value="es">ES</option><option value="it">IT</option><option value="ja">JA</option></select>
+        <button>Chercher</button>
+      </form>
+    </div>
+    <div class="panel">
+      <h2>Résultat</h2>
+      <div id="read" class="status" style="margin-top:0"></div>
+      <div id="cands" class="cands"></div>
+      <div id="detail"></div>
+    </div>
+  </section>
+
+  <section id="viewLib" class="hidden">
+    <div class="panel">
+      <div class="totals">
+        <div>Valeur estimée <b id="totEur">0,00 €</b></div>
+        <div id="totCards" style="color:var(--mute)"></div>
+        <div style="margin-left:auto; display:flex; gap:8px; flex-wrap:wrap">
+          <input id="libFilter" placeholder="Filtrer…" aria-label="Filtrer">
+          <button id="btnRefresh">Actualiser les prix</button>
+          <a href="/api/library.csv"><button type="button">Export CSV</button></a>
+        </div>
+      </div>
+      <div class="tablewrap"><table>
+        <thead><tr><th></th><th>Carte</th><th>Extension</th><th>Rareté</th><th>Variante</th><th>État</th><th class="n">Qté</th><th class="n">Prix</th><th class="n">Total</th><th></th></tr></thead>
+        <tbody id="libBody"></tbody>
+      </table></div>
+      <div id="libEmpty" class="status">Rien pour l'instant. Scanne une première carte.</div>
+    </div>
+  </section>
+</main>
+
+<canvas id="canvas" class="hidden"></canvas>
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') n.className = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if (v != null && v !== false) n.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) n.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  return n;
+};
+const eur = (n) => n == null ? '—' : n.toLocaleString('fr-BE', { style: 'currency', currency: 'EUR' });
+const usd = (n) => n == null ? '—' : n.toLocaleString('fr-BE', { style: 'currency', currency: 'USD' });
+const api = async (url, opts) => {
+  const r = await fetch(url, opts && { ...opts, headers: { 'content-type': 'application/json' }, body: opts.body && JSON.stringify(opts.body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || ('Erreur ' + r.status));
+  return j;
+};
+const setStatus = (msg, cls = '') => { $('status').textContent = msg; $('status').className = 'status ' + cls; };
+const imgUrl = (card, q = 'low') => card.image ? `${card.image}/${q}.webp` : null;
+const cardImg = (card, q) => imgUrl(card, q)
+  ? el('img', { src: imgUrl(card, q), alt: card.name || '', loading: 'lazy' })
+  : el('div', { class: 'ph' }, 'Pas d\'image');
+const VARIANTS = { normal: 'Normale', holo: 'Holo', reverse: 'Reverse' };
+const CONDITIONS = ['Mint', 'NM', 'EX', 'GD', 'LP', 'PL', 'Poor'];
+
+let lastPhoto = null, current = null, searchLang = 'fr', library = [];
+
+// ---------- Caméra ----------
+async function startCam(deviceId) {
+  try {
+    const old = $('video').srcObject; if (old) old.getTracks().forEach((t) => t.stop());
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { deviceId: deviceId ? { exact: deviceId } : undefined, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false,
+    });
+    $('video').srcObject = stream;
+    const devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput');
+    const active = stream.getVideoTracks()[0].getSettings().deviceId;
+    $('camSel').replaceChildren(...devs.map((d, i) => el('option', { value: d.deviceId, selected: d.deviceId === active }, d.label || 'Caméra ' + (i + 1))));
+  } catch (e) {
+    setStatus('Caméra inaccessible : autorise-la dans le navigateur (et dans Réglages Système > Confidentialité > Caméra).', 'err');
+  }
+}
+$('camSel').addEventListener('change', (e) => startCam(e.target.value));
+
+function grab() {
+  const v = $('video'); if (!v.videoWidth) return null;
+  const scale = Math.min(1, 1600 / v.videoWidth);
+  const c = $('canvas'); c.width = Math.round(v.videoWidth * scale); c.height = Math.round(v.videoHeight * scale);
+  c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.9);
+}
+
+// ---------- Scan ----------
+async function scan() {
+  const photo = grab();
+  if (!photo) return setStatus('Pas d\'image caméra.', 'err');
+  lastPhoto = photo; $('btnScan').disabled = true; clearResult();
+  try {
+    setStatus('Lecture de la carte…');
+    const id = await api('/api/identify', { method: 'POST', body: { image: photo } });
+    if (!id.is_card || !id.name) { setStatus('Je ne vois pas de carte lisible. Rapproche-la et évite les reflets.', 'err'); return; }
+    $('read').textContent = `Lu : ${id.name}${id.number ? ' · n° ' + id.number + (id.set_total ? '/' + id.set_total : '') : ''} · ${String(id.language || '?').toUpperCase()}`;
+    $('mName').value = id.name; $('mNum').value = id.number || '';
+    setStatus('Recherche dans la base…');
+    await search({ name: id.name, localId: id.number, total: id.set_total, lang: id.language });
+  } catch (e) { setStatus(e.message, 'err'); }
+  finally { $('btnScan').disabled = false; }
+}
+$('btnScan').addEventListener('click', scan);
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' && !/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName) && !$('viewScan').classList.contains('hidden')) { e.preventDefault(); scan(); }
+});
+$('manual').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = $('mName').value.trim(), localId = $('mNum').value.trim();
+  if (!name && !localId) return;
+  clearResult(); setStatus('Recherche dans la base…');
+  try { await search({ name, localId, lang: $('mLang').value }); } catch (err) { setStatus(err.message, 'err'); }
+});
+
+function clearResult() { $('cands').replaceChildren(); $('detail').replaceChildren(); $('read').textContent = ''; current = null; }
+
+async function search(q) {
+  const params = new URLSearchParams(Object.entries(q).filter(([, v]) => v != null && v !== ''));
+  const res = await api('/api/search?' + params);
+  searchLang = res.lang;
+  if (!res.candidates.length) { setStatus('Aucune carte trouvée. Corrige le nom ou le numéro à la main.', 'err'); return; }
+  const sure = res.candidates.length === 1 || (res.candidates[0]._score >= 4 && (res.candidates[1]?._score ?? 0) < 4);
+  setStatus(sure ? 'Carte identifiée.' : `${res.candidates.length} cartes possibles : choisis la bonne.`, sure ? 'ok' : '');
+  $('cands').replaceChildren(...res.candidates.map((c) =>
+    el('button', { class: 'cand', 'aria-pressed': 'false', 'data-id': c.id, onclick: () => select(c) },
+      cardImg(c), el('small', {}, c.name), el('small', {}, `${c.set?.name || ''} · ${c.localId}`), el('small', {}, eur(c._prices.normal.eur ?? c._prices.holo.eur)))));
+  if (sure) select(res.candidates[0]);
+}
+
+async function select(cand) {
+  for (const b of $('cands').children) b.setAttribute('aria-pressed', String(b.dataset.id === cand.id));
+  let card = cand, lang = searchLang;
+  if (searchLang !== 'fr') { try { card = await api('/api/card/' + encodeURIComponent(cand.id) + '?lang=fr'); lang = 'fr'; } catch {} }
+  current = { card, lang };
+  renderDetail();
+}
+
+function renderDetail() {
+  const { card } = current, v = card.variants || {};
+  const avail = Object.keys(VARIANTS).filter((k) => v[k]); const opts = avail.length ? avail : Object.keys(VARIANTS);
+  const selVar = el('select', { 'aria-label': 'Variante' }, opts.map((k) => el('option', { value: k }, VARIANTS[k])));
+  const selCond = el('select', { 'aria-label': 'État' }, CONDITIONS.map((k) => el('option', { value: k, selected: k === 'NM' }, k)));
+  const qty = el('input', { type: 'number', min: 1, value: 1, 'aria-label': 'Quantité', style: 'flex:0 1 70px' });
+  const price = el('div', { class: 'price' }), sub = el('div', { style: 'color:var(--mute)' });
+  const showPrice = () => {
+    const p = card._prices[selVar.value];
+    price.textContent = p.eur != null ? eur(p.eur) : (p.usd != null ? usd(p.usd) : 'Prix inconnu');
+    const cm = card._prices.cardmarket || {};
+    sub.textContent = `Cardmarket : tendance ${eur(cm.tendance)} · moy. 30 j ${eur(cm.moyenne30j)} · plus bas ${eur(cm.bas)} · foil ${eur(cm.foilTendance)} — TCGplayer ${usd(p.usd)}` + (card._prices.updated ? ` · maj ${card._prices.updated.slice(0, 10)}` : '');
+  };
+  selVar.addEventListener('change', showPrice); showPrice();
+  const rows = [
+    ['Extension', card.set?.name], ['Numéro', card.localId + (card.set?.cardCount?.official ? ' / ' + card.set.cardCount.official : '')],
+    ['Rareté', card.rarity], ['Catégorie', card.category], ['Types', (card.types || []).join(', ')], ['PV', card.hp],
+    ['Stade', card.stage], ['Évolue de', card.evolveFrom], ['Faiblesse', (card.weaknesses || []).map((w) => `${w.type} ${w.value || ''}`).join(', ')],
+    ['Résistance', (card.resistances || []).map((w) => `${w.type} ${w.value || ''}`).join(', ')], ['Retraite', card.retreat],
+    ['Illustrateur', card.illustrator], ['Marque de régulation', card.regulationMark],
+  ].filter(([, val]) => val != null && val !== '');
+  const add = el('button', { class: 'primary', onclick: async () => {
+    add.disabled = true;
+    try {
+      await api('/api/library', { method: 'POST', body: { card, lang: current.lang, variant: selVar.value, condition: selCond.value, qty: qty.value, photo: lastPhoto } });
+      setStatus(`${card.name} ajoutée à la librairie.`, 'ok'); await loadLibrary(); clearResult(); lastPhoto = null;
+    } catch (e) { setStatus(e.message, 'err'); add.disabled = false; }
+  } }, 'Ajouter à la librairie');
+  $('detail').replaceChildren(el('div', { class: 'detail' },
+    el('div', {}, cardImg(card, 'high')),
+    el('div', {},
+      el('h3', {}, card.name), price, sub,
+      el('div', { class: 'row' }, selVar, selCond, qty, add),
+      el('dl', {}, rows.flatMap(([k, val]) => [el('dt', {}, k), el('dd', {}, val)])),
+      (card.abilities || []).map((a) => el('div', { class: 'atk' }, el('b', {}, `${a.type || 'Talent'} : ${a.name}`), el('em', {}, a.effect || ''))),
+      (card.attacks || []).map((a) => el('div', { class: 'atk' }, el('b', {}, `${a.name}${a.damage ? ' — ' + a.damage : ''}`), el('em', {}, [(a.cost || []).join(' '), a.effect].filter(Boolean).join(' · ')))),
+      card.effect ? el('div', { class: 'atk' }, el('em', {}, card.effect)) : null,
+      card.description ? el('div', { class: 'atk' }, el('em', {}, card.description)) : null)));
+}
+
+// ---------- Librairie ----------
+const unit = (e) => e.prices?.[e.variant]?.eur ?? null;
+async function loadLibrary() { library = await api('/api/library'); renderLibrary(); }
+function renderLibrary() {
+  const f = $('libFilter').value.trim().toLowerCase();
+  const rows = library.filter((e) => !f || [e.card.name, e.card.set?.name, e.card.rarity, e.card.localId].join(' ').toLowerCase().includes(f));
+  const total = library.reduce((s, e) => s + (unit(e) ?? 0) * e.qty, 0), count = library.reduce((s, e) => s + e.qty, 0);
+  $('totEur').textContent = eur(total);
+  $('totCards').textContent = `${count} carte${count > 1 ? 's' : ''}` + (library.some((e) => unit(e) == null) ? ' · certaines sans prix en euros' : '');
+  $('libCount').textContent = count ? `(${count})` : '';
+  $('libEmpty').classList.toggle('hidden', library.length > 0);
+  $('libBody').replaceChildren(...rows.map((e) => {
+    const patch = async (body) => { try { await api('/api/library/' + e.entryId, { method: 'PATCH', body }); await loadLibrary(); } catch (err) { alert(err.message); } };
+    const p = e.prices?.[e.variant] || {};
+    return el('tr', {},
+      el('td', {}, e.photo ? el('img', { src: '/images/' + e.photo, alt: '' }) : cardImg(e.card)),
+      el('td', {}, el('div', {}, e.card.name), el('small', { style: 'color:var(--mute)' }, 'n° ' + e.card.localId)),
+      el('td', {}, e.card.set?.name || ''), el('td', {}, e.card.rarity || ''),
+      el('td', {}, el('select', { 'aria-label': 'Variante', onchange: (ev) => patch({ variant: ev.target.value }) }, Object.keys(VARIANTS).map((k) => el('option', { value: k, selected: k === e.variant }, VARIANTS[k])))),
+      el('td', {}, el('select', { 'aria-label': 'État', onchange: (ev) => patch({ condition: ev.target.value }) }, CONDITIONS.map((k) => el('option', { value: k, selected: k === e.condition }, k)))),
+      el('td', { class: 'n' }, el('input', { type: 'number', min: 1, value: e.qty, style: 'width:64px', 'aria-label': 'Quantité', onchange: (ev) => patch({ qty: ev.target.value }) })),
+      el('td', { class: 'n' }, p.eur != null ? eur(p.eur) : usd(p.usd)),
+      el('td', { class: 'n' }, p.eur != null ? eur(p.eur * e.qty) : '—'),
+      el('td', {}, el('button', { class: 'link', title: 'Supprimer', onclick: async () => {
+        if (!confirm(`Supprimer ${e.card.name} de la librairie ?`)) return;
+        await api('/api/library/' + e.entryId, { method: 'DELETE' }); await loadLibrary();
+      } }, 'Supprimer')));
+  }));
+}
+$('libFilter').addEventListener('input', renderLibrary);
+$('btnRefresh').addEventListener('click', async (e) => {
+  e.target.disabled = true; e.target.textContent = 'Actualisation…';
+  try { await api('/api/library/refresh', { method: 'POST', body: {} }); await loadLibrary(); } catch (err) { alert(err.message); }
+  e.target.disabled = false; e.target.textContent = 'Actualiser les prix';
+});
+
+// ---------- Onglets ----------
+function show(tab) {
+  $('viewScan').classList.toggle('hidden', tab !== 'scan'); $('viewLib').classList.toggle('hidden', tab !== 'lib');
+  $('tabScan').setAttribute('aria-selected', String(tab === 'scan')); $('tabLib').setAttribute('aria-selected', String(tab === 'lib'));
+}
+$('tabScan').addEventListener('click', () => show('scan'));
+$('tabLib').addEventListener('click', () => show('lib'));
+
+(async () => {
+  startCam();
+  try { const s = await api('/api/status'); $('keyWarn').classList.toggle('hidden', s.hasKey); $('btnScan').disabled = !s.hasKey; } catch {}
+  loadLibrary().catch(() => {});
+})();
+</script>
+</body>
+</html>
